@@ -6,6 +6,8 @@ Pengelola dan penata file untuk Android 11 ke atas. Semua pemrosesan dilakukan d
 
 Unduh APK resmi di [halaman Releases](https://github.com/chr1sjoe/SortifyAurora/releases).
 
+[![Get it on Orion Store](https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png)](https://rookieenough.github.io/Orion-Data/app/?id=sortifyaurora)
+
 ## Fitur
 - Menata file ke folder menurut jenisnya (salin atau pindah), dengan pratinjau, riwayat, dan urungkan.
 - Menjelajah, mencari, mengganti nama, menyalin, memindah, dan menghapus file.
