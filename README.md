@@ -32,47 +32,47 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 
 ## Screenshot
 
-Galeri Sortify Aurora disusun berdasarkan urutan navigasi aplikasi, dimulai dari **Beranda**, dalam tata letak 3 kolom × 2 baris.
+Galeri Sortify Aurora disusun dalam tata letak **3 kolom × 2 baris**, mengikuti urutan navigasi aplikasi dari kiri ke kanan, lalu ke baris berikutnya.
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241">
-        <img src="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241" alt="Beranda Sortify Aurora" width="100%" />
+      <a href="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f">
+        <img src="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f" alt="Beranda Sortify Aurora — ringkasan penyimpanan dan file terbaru" width="100%" />
       </a>
-      <strong>1. Beranda</strong>
+      <strong>Beranda</strong>
     </td>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae">
-        <img src="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae" alt="Pengelola File Sortify Aurora" width="100%" />
+      <a href="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483">
+        <img src="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483" alt="Pengelola file — daftar folder dan navigasi penyimpanan" width="100%" />
       </a>
-      <strong>2. Pengelola File</strong>
+      <strong>Pengelola File</strong>
     </td>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274">
-        <img src="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274" alt="Organisasi File — pemilihan sumber" width="100%" />
+      <a href="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53">
+        <img src="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53" alt="Organisasi file — pemilihan folder sumber" width="100%" />
       </a>
-      <strong>3. Organisasi File</strong>
+      <strong>Organisasi File</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53">
-        <img src="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53" alt="Organisasi File — ringkasan dan pratinjau" width="100%" />
+      <a href="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274">
+        <img src="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274" alt="Organisasi file — ringkasan operasi dan pratinjau folder" width="100%" />
       </a>
-      <strong>4. Pratinjau Organisasi</strong>
+      <strong>Pratinjau Organisasi</strong>
     </td>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483">
-        <img src="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483" alt="Konversi File Sortify Aurora" width="100%" />
+      <a href="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae">
+        <img src="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae" alt="Konversi file — pemilihan file dan folder tujuan" width="100%" />
       </a>
-      <strong>5. Konversi File</strong>
+      <strong>Konversi File</strong>
     </td>
     <td align="center" width="33%">
-      <a href="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f">
-        <img src="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f" alt="Pengaturan Sortify Aurora" width="100%" />
+      <a href="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241">
+        <img src="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241" alt="Pengaturan — bahasa, tampilan, izin penyimpanan, dan performa" width="100%" />
       </a>
-      <strong>6. Pengaturan</strong>
+      <strong>Pengaturan</strong>
     </td>
   </tr>
 </table>
