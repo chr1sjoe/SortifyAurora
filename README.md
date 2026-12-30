@@ -32,49 +32,50 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 
 ## Screenshot
 
-Galeri berikut mengikuti urutan navigasi dan alur penggunaan Sortify Aurora, dimulai dari **Beranda**.
+Galeri Sortify Aurora disusun berdasarkan urutan navigasi aplikasi, dimulai dari **Beranda**, dalam tata letak 3 kolom × 2 baris.
 
-<p align="center">
-  <strong>1. Beranda</strong><br />
-  <a href="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241">
-    <img src="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241" alt="Beranda Sortify Aurora — ringkasan penyimpanan dan file terbaru" width="31%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>2. Pengelola File</strong><br />
-  <a href="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae">
-    <img src="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae" alt="Pengelola file — daftar folder dan navigasi penyimpanan" width="31%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>3. Organisasi File — Pemilihan Sumber</strong><br />
-  <a href="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274">
-    <img src="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274" alt="Organisasi file — memilih folder sumber untuk dipindai" width="31%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>4. Organisasi File — Ringkasan dan Pratinjau</strong><br />
-  <a href="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53">
-    <img src="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53" alt="Organisasi file — ringkasan pemrosesan, jenis operasi, dan pratinjau folder" width="31%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>5. Konversi File</strong><br />
-  <a href="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483">
-    <img src="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483" alt="Konversi file — pemilihan file, folder tujuan, dan pengaturan folder pantauan" width="31%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>6. Pengaturan</strong><br />
-  <a href="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f">
-    <img src="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f" alt="Pengaturan — bahasa, tampilan, operasi default, izin penyimpanan, dan performa" width="31%" />
-  </a>
-</p>
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241">
+        <img src="https://github.com/user-attachments/assets/1e831e39-201c-46bd-8074-e89136cef241" alt="Beranda Sortify Aurora" width="100%" />
+      </a>
+      <strong>1. Beranda</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae">
+        <img src="https://github.com/user-attachments/assets/409ddc80-2a08-4e96-b51e-28dc068d04ae" alt="Pengelola File Sortify Aurora" width="100%" />
+      </a>
+      <strong>2. Pengelola File</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274">
+        <img src="https://github.com/user-attachments/assets/ee997c5a-9186-45c8-91f5-1086f958e274" alt="Organisasi File — pemilihan sumber" width="100%" />
+      </a>
+      <strong>3. Organisasi File</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53">
+        <img src="https://github.com/user-attachments/assets/4e28af50-e6af-4aa9-aced-482422d96c53" alt="Organisasi File — ringkasan dan pratinjau" width="100%" />
+      </a>
+      <strong>4. Pratinjau Organisasi</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483">
+        <img src="https://github.com/user-attachments/assets/1e09f310-90b2-4f0b-96b3-8412ef5a1483" alt="Konversi File Sortify Aurora" width="100%" />
+      </a>
+      <strong>5. Konversi File</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f">
+        <img src="https://github.com/user-attachments/assets/1bcce194-9726-4dcd-8498-898c1b2d649f" alt="Pengaturan Sortify Aurora" width="100%" />
+      </a>
+      <strong>6. Pengaturan</strong>
+    </td>
+  </tr>
+</table>
 
 ## Persyaratan
 
