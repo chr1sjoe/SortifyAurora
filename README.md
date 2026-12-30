@@ -31,9 +31,6 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 - **Akses lanjutan** — dukungan opsional untuk Shizuku atau root.
 
 ## Screenshot
-
-Galeri Sortify Aurora disusun dalam tata letak **3 kolom × 2 baris**, mengikuti urutan navigasi aplikasi dari kiri ke kanan, lalu ke baris berikutnya.
-
 <table>
   <tr>
     <td align="center" width="33%">
