@@ -18,9 +18,9 @@ Unduh APK resmi di [halaman Releases](https://github.com/chr1sjoe/SortifyAurora/
 - Akses lanjutan opsional lewat Shizuku atau root.
 
 ## Screenshot
-<img width="719" height="1522" alt="173014" src="https://github.com/user-attachments/assets/1d562996-77d4-4eff-8f94-8c35c658157f" />
-<img width="719" height="1523" alt="173013" src="https://github.com/user-attachments/assets/eb3fb20e-84ae-4381-a8ac-78697295b66f" />
 <img width="719" height="1521" alt="173121" src="https://github.com/user-attachments/assets/e4bc0cbc-642d-4638-9111-4bed5079682c" />
+<img width="719" height="1523" alt="173013" src="https://github.com/user-attachments/assets/eb3fb20e-84ae-4381-a8ac-78697295b66f" />
+<img width="719" height="1522" alt="173014" src="https://github.com/user-attachments/assets/1d562996-77d4-4eff-8f94-8c35c658157f" />
 
 
 ## Persyaratan
