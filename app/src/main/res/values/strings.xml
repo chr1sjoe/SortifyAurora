@@ -658,9 +658,26 @@
     <string name="editor_discard">Discard</string>
     <string name="editor_not_text">Not a UTF-8 text file, or larger than 512 KB. It was not opened so it cannot be damaged.</string>
     <string name="editor_save_failed">Could not save. The original file is unchanged.</string>
+    <string name="float_title">Floating queue</string>
+    <string name="float_pill">Queue (%1$d)</string>
+    <string name="float_empty">No files yet</string>
+    <string name="float_hint">Add from Sortify, drag out anytime</string>
+    <string name="float_remove">Remove selected</string>
+    <string name="float_close">Close</string>
+    <string name="float_missing">A file is no longer available</string>
+    <string name="float_add">Float</string>
+    <string name="float_need_permission">Allow display over other apps, then tap Float again</string>
+    <string name="float_no_files">No accessible items selected</string>
     <string name="editor_save_as">Save as</string>
     <string name="editor_conflict_title">File changed</string>
     <string name="editor_conflict_body">This file was changed or removed outside the editor.</string>
     <string name="editor_overwrite">Overwrite</string>
     <string name="editor_save_as_failed">Could not save. The name may already be taken.</string>
+    <string name="float_shelf">Shelf</string>
+    <string name="float_clear">Clear</string>
+    <string name="float_collapse">Collapse</string>
+    <string name="float_folder">Folder</string>
+    <string name="float_folder_unsupported">Other apps cannot receive a folder by drag yet</string>
+    <string name="float_previous">Previous</string>
+    <string name="float_next">Next</string>
 </resources>

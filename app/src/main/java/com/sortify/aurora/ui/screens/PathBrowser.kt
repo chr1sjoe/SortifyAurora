@@ -112,6 +112,7 @@ fun ColumnScope.PathBrowser(
     var message by remember(rootPath) { mutableStateOf<String?>(null) }
     var renaming by remember(rootPath) { mutableStateOf<FsEntry?>(null) }
     var deleting by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
+    val floatContext = androidx.compose.ui.platform.LocalContext.current
     var copying by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
     var archiving by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
     var selected by remember(rootPath) { mutableStateOf<Set<String>>(emptySet()) }
@@ -332,6 +333,26 @@ fun ColumnScope.PathBrowser(
                 ) {
                     TextButton(onClick = { copying = selectedItems }) {
                         Text(stringResource(R.string.path_action_copy))
+                    }
+                    TextButton(onClick = {
+                        val paths = selectedItems
+                            .filter { java.io.File(it.path).exists() && !StoragePaths.isRestricted(it.path) }
+                            .map { it.path }
+                        if (paths.isEmpty()) {
+                            message = AppStrings.get(R.string.float_no_files)
+                        } else if (!android.provider.Settings.canDrawOverlays(floatContext)) {
+                            message = AppStrings.get(R.string.float_need_permission)
+                            floatContext.startActivity(
+                                android.content.Intent(
+                                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    android.net.Uri.parse("package:${floatContext.packageName}")
+                                )
+                            )
+                        } else {
+                            com.sortify.aurora.floating.FloatingDragService.add(floatContext, paths)
+                        }
+                    }) {
+                        Text(stringResource(R.string.float_add))
                     }
                     TextButton(onClick = { onOrganize(selectedItems.map { it.path to it.isDirectory }) }) {
                         Text(stringResource(R.string.path_action_organize))

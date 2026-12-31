@@ -29,3 +29,6 @@ ASET
 Ikon kucing dan branding/ milik pengembang (dibuat dengan bantuan AI), tidak tercakup lisensi Apache 2.0.
 
 Teks lisensi lengkap disertakan di dalam aplikasi (menu Tentang) dan di app/src/main/assets/third_party_notices.txt.
+
+## Material Icons
+Ikon `ic_shelf_*` diadaptasi dari Material Icons (Google), lisensi Apache 2.0.

@@ -658,9 +658,26 @@
     <string name="editor_discard">Buang</string>
     <string name="editor_not_text">Bukan teks UTF-8, atau lebih dari 512 KB. Tidak dibuka agar tidak rusak.</string>
     <string name="editor_save_failed">Gagal menyimpan. Berkas asli tidak berubah.</string>
+    <string name="float_title">Antrean melayang</string>
+    <string name="float_pill">Antrean (%1$d)</string>
+    <string name="float_empty">Belum ada file</string>
+    <string name="float_hint">Tambah dari Sortify, seret keluar kapan saja</string>
+    <string name="float_remove">Hapus terpilih</string>
+    <string name="float_close">Tutup</string>
+    <string name="float_missing">Ada file yang sudah tidak tersedia</string>
+    <string name="float_add">Melayang</string>
+    <string name="float_need_permission">Izinkan tampil di atas aplikasi lain, lalu ketuk Melayang lagi</string>
+    <string name="float_no_files">Tidak ada item yang bisa diakses</string>
     <string name="editor_save_as">Simpan sebagai</string>
     <string name="editor_conflict_title">Berkas berubah</string>
     <string name="editor_conflict_body">Berkas ini diubah atau dihapus di luar editor.</string>
     <string name="editor_overwrite">Timpa</string>
     <string name="editor_save_as_failed">Gagal menyimpan. Nama mungkin sudah dipakai.</string>
+    <string name="float_shelf">Rak</string>
+    <string name="float_clear">Bersihkan</string>
+    <string name="float_collapse">Ciutkan</string>
+    <string name="float_folder">Folder</string>
+    <string name="float_folder_unsupported">Folder belum bisa diseret ke aplikasi lain</string>
+    <string name="float_previous">Sebelumnya</string>
+    <string name="float_next">Berikutnya</string>
 </resources>
