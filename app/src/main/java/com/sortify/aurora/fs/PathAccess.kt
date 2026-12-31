@@ -1,5 +1,7 @@
 package com.sortify.aurora.fs
 
+import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.TransferResult
 import java.io.InputStream
 import android.os.ParcelFileDescriptor
 import android.os.Build
@@ -183,25 +185,13 @@ object PathAccess {
         val d = resolve(dst) ?: return false
         if (needsPrivileged(s) || needsPrivileged(d)) return (if (useRoot()) privileged.copyWithRoot(s, d) else privileged.copyWithShizuku(s, d))
         if (!hasDirectAccess()) return false
-        val from = File(s)
-        val to = File(d)
-        if (!from.isFile || to.exists()) return false
-        to.parentFile?.mkdirs()
-        return try {
-            from.inputStream().use { input -> to.outputStream().use { output -> input.copyTo(output) } }
-            val ok = to.length() == from.length()
-            if (!ok) to.delete() else to.setLastModified(from.lastModified())
-            ok
-        } catch (e: Exception) {
-            to.delete()
-            false
-        }
+        return FileTransfer.copy(File(s), File(d)) == TransferResult.DONE
     }
 
     fun move(src: String, dst: String): Boolean {
         val s = resolve(src) ?: return false
         val d = resolve(dst) ?: return false
         if (needsPrivileged(s) || needsPrivileged(d)) return (if (useRoot()) privileged.moveWithRoot(s, d) else privileged.moveWithShizuku(s, d))
-        return copy(s, d) && File(s).delete()
+        return FileTransfer.move(File(s), File(d)) == TransferResult.DONE
     }
 }
