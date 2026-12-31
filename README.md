@@ -29,6 +29,7 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 - **Konversi** — mengonversi gambar, audio, video, dan PDF.
 - **Analisis dan automasi** — menganalisis file duplikat dan rusak, serta menjalankan automasi folder terjadwal.
 - **Akses lanjutan** — dukungan opsional untuk Shizuku atau root.
+- **Rak, Favorit, Terbaru, Sampah** — drag and drop melayang dan pemulihan file. Lihat [batasan](docs/KNOWN_ISSUES.md).
 
 ## Screenshot
 <table>
@@ -79,6 +80,7 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 - Android 11 (API 30) atau lebih baru.
 - APK tersedia untuk arsitektur `arm64-v8a`, `armeabi-v7a`, dan `x86_64`.
 - Izin **Akses semua file** diperlukan untuk pengelolaan file secara langsung.
+- Izin **Tampil di atas aplikasi lain** (opsional) untuk rak melayang.
 
 ## Catatan keamanan
 
