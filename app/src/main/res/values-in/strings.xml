@@ -682,6 +682,12 @@
     <string name="marks_added">Ditambahkan ke Favorit</string>
     <string name="marks_removed">Dihapus dari Favorit</string>
     <string name="marks_toggle">Favorit</string>
+    <string name="trash_title">Sampah</string>
+    <string name="trash_move">Pindahkan ke Sampah</string>
+    <string name="trash_restore">Pulihkan</string>
+    <string name="trash_purge">Hapus permanen</string>
+    <string name="trash_failed">Operasi Sampah gagal</string>
+    <string name="trash_restored">Dipulihkan ke</string>
     <string name="float_shelf">Rak</string>
     <string name="float_clear">Bersihkan</string>
     <string name="float_collapse">Ciutkan</string>

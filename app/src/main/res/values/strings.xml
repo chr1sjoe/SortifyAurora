@@ -682,6 +682,12 @@
     <string name="marks_added">Added to Favorites</string>
     <string name="marks_removed">Removed from Favorites</string>
     <string name="marks_toggle">Favorite</string>
+    <string name="trash_title">Trash</string>
+    <string name="trash_move">Move to Trash</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_purge">Delete permanently</string>
+    <string name="trash_failed">Trash operation failed</string>
+    <string name="trash_restored">Restored to</string>
     <string name="float_shelf">Shelf</string>
     <string name="float_clear">Clear</string>
     <string name="float_collapse">Collapse</string>

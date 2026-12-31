@@ -43,7 +43,7 @@ object PathAccess {
             return (if (useRoot()) privileged.listWithRoot(p) else privileged.listWithShizuku(p))?.let { parseListing(p, it) }?.sortedBy { it.name.lowercase() }
         }
         if (!hasDirectAccess()) return null
-        return File(p).listFiles()
+        return File(p).listFiles { f -> f.name != com.sortify.aurora.engine.TrashStore.DIR }
             ?.map { f -> FsEntry(f.path, f.name, if (f.isDirectory) 0L else f.length(), f.isDirectory, f.lastModified()) }
             ?.sortedBy { it.name.lowercase() }
     }
@@ -56,7 +56,7 @@ object PathAccess {
                 ?.sortedBy { it.name.lowercase() }
         }
         if (!hasDirectAccess()) return null
-        return File(canonical).listFiles()
+        return File(canonical).listFiles { f -> f.name != com.sortify.aurora.engine.TrashStore.DIR }
             ?.map { f -> FsEntry(f.path, f.name, if (f.isDirectory) 0L else f.length(), f.isDirectory, f.lastModified()) }
             ?.sortedBy { it.name.lowercase() }
     }

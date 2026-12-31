@@ -135,6 +135,14 @@ fun ColumnScope.PathBrowser(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var marksKey by remember(rootPath) { mutableStateOf<String?>(null) }
+    var showTrash by remember(rootPath) { mutableStateOf(false) }
+
+    if (showTrash) {
+        TrashDialog {
+            showTrash = false
+            reload++
+        }
+    }
 
     LaunchedEffect(current, reload) {
         if (loadedPath != current) {
@@ -295,6 +303,10 @@ fun ColumnScope.PathBrowser(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.marks_recent)) },
                             onClick = { topMenu = false; marksKey = com.sortify.aurora.engine.FileMarks.RECENT }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.trash_title)) },
+                            onClick = { topMenu = false; showTrash = true }
                         )
                         extraMenu.forEach { (label, action) ->
                             DropdownMenuItem(
@@ -757,6 +769,11 @@ fun ColumnScope.PathBrowser(
 
     val deletingNow = deleting
     if (deletingNow != null) {
+        val roots = volumeRoots(floatContext)
+        fun rootOf(path: String) = roots.firstOrNull { path.startsWith(it.path + "/") }
+        val trashable = PathAccess.hasDirectAccess() && deletingNow.all {
+            rootOf(it.path) != null && !StoragePaths.isRestricted(it.path)
+        }
         AlertDialog(
             containerColor = glassDialogColor(),
             onDismissRequest = { deleting = null },
@@ -777,10 +794,21 @@ fun ColumnScope.PathBrowser(
                     ) { item ->
                         if (item.isDirectory) PathAccess.deleteEmptyDir(item.path) else PathAccess.delete(item.path)
                     }
-                }) { Text(stringResource(R.string.path_action_delete)) }
+                }) { Text(stringResource(R.string.trash_purge)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) }
+                androidx.compose.foundation.layout.Row {
+                    TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) }
+                    if (trashable) {
+                        TextButton(onClick = {
+                            deleting = null
+                            launchAction(deletingNow, R.string.trash_failed) { item ->
+                                val root = rootOf(item.path)
+                                root != null && com.sortify.aurora.engine.TrashStore.trash(java.io.File(item.path), root)
+                            }
+                        }) { Text(stringResource(R.string.trash_move)) }
+                    }
+                }
             }
         )
     }
