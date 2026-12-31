@@ -54,7 +54,16 @@ object TrashStore {
         return target
     }
 
-    fun delete(entry: TrashEntry): Boolean = entry.folder.parentFile?.name == DIR && discard(entry.folder)
+    fun delete(entry: TrashEntry, onProgress: (Int) -> Unit = {}): Boolean {
+        if (entry.folder.parentFile?.name != DIR) return false
+        val nodes = File(entry.folder, DATA).walkBottomUp().toList() + File(entry.folder, ORIGIN) + entry.folder
+        var ok = true
+        nodes.forEachIndexed { index, node ->
+            if (!node.delete() && node.exists()) ok = false
+            onProgress((index + 1) * 100 / nodes.size)
+        }
+        return ok
+    }
 
     private fun discard(folder: File): Boolean = folder.deleteRecursively()
 }

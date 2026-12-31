@@ -231,6 +231,21 @@ fun ColumnScope.PathBrowser(
         }
     }
 
+    var deletePercent by remember(rootPath) { mutableStateOf<Int?>(null) }
+
+    fun launchDelete(items: List<FsEntry>, singleFailMessage: Int, action: (FsEntry) -> Boolean) {
+        var done = 0
+        deletePercent = 0
+        launchAction(items, singleFailMessage) { item ->
+            val ok = action(item)
+            done++
+            deletePercent = if (done == items.size) null else done * 100 / items.size
+            ok
+        }
+    }
+
+    deletePercent?.let { ProgressPercentDialog(it) }
+
     val stale = loadedPath != current
     val list = if (stale) null else entries
     val sorted = list?.let { sortEntries(it, sortKey, sortDesc) }
@@ -787,7 +802,7 @@ fun ColumnScope.PathBrowser(
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    launchAction(
+                    launchDelete(
                         deletingNow,
                         if (StoragePaths.isRestricted(current) && deletingNow.none { it.isDirectory }) R.string.access_denied
                         else R.string.path_folder_not_empty
@@ -802,7 +817,7 @@ fun ColumnScope.PathBrowser(
                     if (trashable) {
                         TextButton(onClick = {
                             deleting = null
-                            launchAction(deletingNow, R.string.trash_failed) { item ->
+                            launchDelete(deletingNow, R.string.trash_failed) { item ->
                                 val root = rootOf(item.path)
                                 root != null && com.sortify.aurora.engine.TrashStore.trash(java.io.File(item.path), root)
                             }

@@ -2,10 +2,12 @@ package com.sortify.aurora.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +44,7 @@ fun TrashDialog(onDismiss: () -> Unit) {
     var purging by remember { mutableStateOf<TrashEntry?>(null) }
     var busy by remember { mutableStateOf(false) }
     var version by remember { mutableStateOf(0) }
+    var percent by remember { mutableStateOf<Int?>(null) }
     val failed = stringResource(R.string.trash_failed)
     val restoredAs = stringResource(R.string.trash_restored)
 
@@ -65,9 +68,11 @@ fun TrashDialog(onDismiss: () -> Unit) {
                             Row {
                                 TextButton(enabled = !busy, onClick = {
                                     busy = true
+                                    percent = 0
                                     scope.launch {
                                         val target = withContext(Dispatchers.IO) { TrashStore.restore(entry) }
                                         status = if (target == null) failed else "$restoredAs ${target.path}"
+                                        percent = null
                                         busy = false
                                         version++
                                     }
@@ -84,6 +89,7 @@ fun TrashDialog(onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.float_close)) } }
     )
 
+    percent?.let { ProgressPercentDialog(it) }
 
     purging?.let { entry ->
         AlertDialog(
@@ -95,9 +101,11 @@ fun TrashDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = {
                     purging = null
                     busy = true
+                    percent = 0
                     scope.launch {
-                        val ok = withContext(Dispatchers.IO) { TrashStore.delete(entry) }
+                        val ok = withContext(Dispatchers.IO) { TrashStore.delete(entry) { percent = it } }
                         status = if (ok) null else failed
+                        percent = null
                         busy = false
                         version++
                     }
@@ -106,4 +114,19 @@ fun TrashDialog(onDismiss: () -> Unit) {
             dismissButton = { TextButton(onClick = { purging = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
+}
+
+@Composable
+internal fun ProgressPercentDialog(percent: Int) {
+    AlertDialog(
+        containerColor = glassDialogColor(),
+        onDismissRequest = {},
+        text = {
+            Column {
+                Text("$percent%")
+                LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {}
+    )
 }

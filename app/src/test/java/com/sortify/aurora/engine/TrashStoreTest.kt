@@ -36,6 +36,17 @@ class TrashStoreTest {
     }
 
     @Test
+    fun purgeReportsProgressAndRemovesEntry() {
+        val dir = temp.newFolder("d")
+        File(dir, "a").writeText("1")
+        TrashStore.trash(dir, temp.root)
+        val seen = mutableListOf<Int>()
+        assertTrue(TrashStore.delete(TrashStore.list(temp.root).single()) { seen.add(it) })
+        assertEquals(100, seen.last())
+        assertTrue(TrashStore.list(temp.root).isEmpty())
+    }
+
+    @Test
     fun rejectsRootAndOutside() {
         assertFalse(TrashStore.trash(temp.root, temp.root))
         assertFalse(TrashStore.trash(temp.newFile("x"), temp.newFolder("vol")))
