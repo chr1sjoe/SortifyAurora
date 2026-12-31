@@ -62,6 +62,16 @@ private fun decodeText(bytes: ByteArray): String? = runCatching {
         .decode(ByteBuffer.wrap(bytes)).toString()
 }.getOrNull()?.takeIf { '\u0000' !in it }
 
+private fun loadText(path: String): String? =
+    runCatching { PathAccess.openStream(path)?.let(::readLimited)?.let(::decodeText) }.getOrNull()
+
+private fun saveNew(path: String, bytes: ByteArray, cacheDir: java.io.File): Boolean {
+    if (!PathAccess.createFile(path)) return false
+    val ok = PathAccess.write(path, bytes, cacheDir)
+    if (!ok) PathAccess.delete(path)
+    return ok
+}
+
 @Composable
 fun NewFileDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
@@ -97,6 +107,9 @@ fun TextEditorDialog(path: String, onClose: () -> Unit) {
     var error by remember(path) { mutableStateOf<Int?>(null) }
     var saving by remember(path) { mutableStateOf(false) }
     var confirmDiscard by remember(path) { mutableStateOf(false) }
+    var current by remember(path) { mutableStateOf(path) }
+    var conflict by remember(path) { mutableStateOf(false) }
+    var saveAsName by remember(path) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(path) {
         val (content, failure) = withContext<Pair<String?, Int?>>(Dispatchers.IO) {
@@ -116,6 +129,45 @@ fun TextEditorDialog(path: String, onClose: () -> Unit) {
         if (dirty) confirmDiscard = true else onClose()
     }
 
+    fun save(overwrite: Boolean) {
+        saving = true
+        val snapshot = text
+        val target = current
+        val expected = original
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                if (!overwrite && loadText(target) != expected) null
+                else PathAccess.write(target, snapshot.toByteArray(), context.cacheDir)
+            }
+            saving = false
+            when (result) {
+                null -> conflict = true
+                true -> {
+                    original = snapshot
+                    error = null
+                }
+                false -> error = R.string.editor_save_failed
+            }
+        }
+    }
+
+    fun saveAs(name: String) {
+        saving = true
+        val snapshot = text
+        val target = current.substringBeforeLast('/') + "/" + name
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { saveNew(target, snapshot.toByteArray(), context.cacheDir) }
+            saving = false
+            if (ok) {
+                current = target
+                original = snapshot
+                error = null
+            } else {
+                error = R.string.editor_save_as_failed
+            }
+        }
+    }
+
     Dialog(
         onDismissRequest = { close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
@@ -126,30 +178,18 @@ fun TextEditorDialog(path: String, onClose: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { close() }) { Text(stringResource(R.string.cancel)) }
                     Text(
-                        path.substringAfterLast('/'),
+                        current.substringAfterLast('/'),
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     TextButton(
-                        enabled = dirty && !saving,
-                        onClick = {
-                            saving = true
-                            val snapshot = text
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
-                                    PathAccess.write(path, snapshot.toByteArray(), context.cacheDir)
-                                }
-                                saving = false
-                                if (ok) {
-                                    original = snapshot
-                                    error = null
-                                } else {
-                                    error = R.string.editor_save_failed
-                                }
-                            }
-                        }
-                    ) { Text(stringResource(R.string.editor_save)) }
+                        enabled = original != null && !saving,
+                        onClick = { saveAsName = current.substringAfterLast('/') }
+                    ) { Text(stringResource(R.string.editor_save_as)) }
+                    TextButton(enabled = dirty && !saving, onClick = { save(overwrite = false) }) {
+                        Text(stringResource(R.string.editor_save))
+                    }
                 }
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 if (original != null) {
@@ -162,6 +202,58 @@ fun TextEditorDialog(path: String, onClose: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (conflict) {
+        AlertDialog(
+            containerColor = glassDialogColor(),
+            onDismissRequest = { conflict = false },
+            title = { DialogBlurBehind(); Text(stringResource(R.string.editor_conflict_title)) },
+            text = { Text(stringResource(R.string.editor_conflict_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    conflict = false
+                    saveAsName = current.substringAfterLast('/')
+                }) { Text(stringResource(R.string.editor_save_as)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { conflict = false }) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = {
+                        conflict = false
+                        save(overwrite = true)
+                    }) { Text(stringResource(R.string.editor_overwrite)) }
+                }
+            }
+        )
+    }
+
+    saveAsName?.let { name ->
+        val clean = name.trim()
+        AlertDialog(
+            containerColor = glassDialogColor(),
+            onDismissRequest = { saveAsName = null },
+            title = { DialogBlurBehind(); Text(stringResource(R.string.editor_save_as)) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { saveAsName = it },
+                    label = { Text(stringResource(R.string.editor_file_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = clean.isNotEmpty() && '/' !in clean && clean != "." && clean != "..",
+                    onClick = {
+                        saveAsName = null
+                        saveAs(clean)
+                    }
+                ) { Text(stringResource(R.string.editor_save)) }
+            },
+            dismissButton = { TextButton(onClick = { saveAsName = null }) { Text(stringResource(R.string.cancel)) } }
+        )
     }
 
     if (confirmDiscard) {

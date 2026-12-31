@@ -658,4 +658,9 @@
     <string name="editor_discard">Buang</string>
     <string name="editor_not_text">Bukan teks UTF-8, atau lebih dari 512 KB. Tidak dibuka agar tidak rusak.</string>
     <string name="editor_save_failed">Gagal menyimpan. Berkas asli tidak berubah.</string>
+    <string name="editor_save_as">Simpan sebagai</string>
+    <string name="editor_conflict_title">Berkas berubah</string>
+    <string name="editor_conflict_body">Berkas ini diubah atau dihapus di luar editor.</string>
+    <string name="editor_overwrite">Timpa</string>
+    <string name="editor_save_as_failed">Gagal menyimpan. Nama mungkin sudah dipakai.</string>
 </resources>

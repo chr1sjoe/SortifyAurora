@@ -658,4 +658,9 @@
     <string name="editor_discard">Discard</string>
     <string name="editor_not_text">Not a UTF-8 text file, or larger than 512 KB. It was not opened so it cannot be damaged.</string>
     <string name="editor_save_failed">Could not save. The original file is unchanged.</string>
+    <string name="editor_save_as">Save as</string>
+    <string name="editor_conflict_title">File changed</string>
+    <string name="editor_conflict_body">This file was changed or removed outside the editor.</string>
+    <string name="editor_overwrite">Overwrite</string>
+    <string name="editor_save_as_failed">Could not save. The name may already be taken.</string>
 </resources>
