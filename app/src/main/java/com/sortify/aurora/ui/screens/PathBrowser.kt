@@ -134,6 +134,7 @@ fun ColumnScope.PathBrowser(
     var archivePath by remember(rootPath) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var marksKey by remember(rootPath) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(current, reload) {
         if (loadedPath != current) {
@@ -185,6 +186,32 @@ fun ColumnScope.PathBrowser(
             val file = withContext(Dispatchers.IO) { PathAccess.stage(entry.path, context.cacheDir) }
             if (file == null) message = AppStrings.get(R.string.access_denied) else use(file)
         }
+    }
+
+    marksKey?.let { key ->
+        MarksDialog(
+            key = key,
+            onDismiss = { marksKey = null },
+            onOpen = { path ->
+                marksKey = null
+                scope.launch {
+                    val parent = path.substringBeforeLast('/')
+                    val entry = withContext(Dispatchers.IO) {
+                        runCatching { PathAccess.browse(parent)?.firstOrNull { it.name == path.substringAfterLast('/') } }.getOrNull()
+                    }
+                    if (entry == null) {
+                        message = AppStrings.get(R.string.marks_missing)
+                    } else if (entry.isDirectory) {
+                        previewing = null
+                        current = entry.path
+                    } else {
+                        current = parent
+                        com.sortify.aurora.engine.FileMarks.opened(context, path)
+                        openStaged(entry) { file -> previewing = entry.copy(path = file.path) }
+                    }
+                }
+            }
+        )
     }
 
     fun launchAction(items: List<FsEntry>, singleFailMessage: Int, action: (FsEntry) -> Boolean) {
@@ -261,6 +288,14 @@ fun ColumnScope.PathBrowser(
                 Box {
                     CircleIconButton(SortifyIcons.MoreVert, label = stringResource(R.string.path_action_more), onClick = { topMenu = true })
                     DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.marks_favorites)) },
+                            onClick = { topMenu = false; marksKey = com.sortify.aurora.engine.FileMarks.FAVORITES }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.marks_recent)) },
+                            onClick = { topMenu = false; marksKey = com.sortify.aurora.engine.FileMarks.RECENT }
+                        )
                         extraMenu.forEach { (label, action) ->
                             DropdownMenuItem(
                                 text = { Text(label) },
@@ -357,6 +392,16 @@ fun ColumnScope.PathBrowser(
                     TextButton(onClick = { onOrganize(selectedItems.map { it.path to it.isDirectory }) }) {
                         Text(stringResource(R.string.path_action_organize))
                     }
+                    TextButton(onClick = {
+                        val paths = selectedItems.map { it.path }
+                        val saved = com.sortify.aurora.engine.FileMarks.list(context, com.sortify.aurora.engine.FileMarks.FAVORITES)
+                        val remove = saved.containsAll(paths)
+                        val next = if (remove) saved - paths.toSet() else (paths + saved).distinct()
+                        com.sortify.aurora.engine.FileMarks.save(context, com.sortify.aurora.engine.FileMarks.FAVORITES, next)
+                        message = AppStrings.get(if (remove) R.string.marks_removed else R.string.marks_added)
+                    }) {
+                        Text(stringResource(R.string.marks_toggle))
+                    }
                     TextButton(onClick = { deleting = selectedItems }) {
                         Text(stringResource(R.string.path_action_delete))
                     }
@@ -409,6 +454,7 @@ fun ColumnScope.PathBrowser(
                                     } else if (entry.isDirectory) {
                                         current = entry.path
                                     } else {
+                                        com.sortify.aurora.engine.FileMarks.opened(context, entry.path)
                                         openStaged(entry) { file -> previewing = entry.copy(path = file.path) }
                                     }
                                 },
@@ -633,6 +679,7 @@ fun ColumnScope.PathBrowser(
                                     else PathAccess.move(source.path, "$parent/$newName")
                                 )
                             }
+                            if (ok) com.sortify.aurora.engine.FileMarks.renamed(context, source.path, source.path.substringBeforeLast('/') + "/" + newName)
                             message = AppStrings.get(if (ok) R.string.path_op_done else R.string.path_op_failed)
                             reload++
                         }

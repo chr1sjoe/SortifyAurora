@@ -673,6 +673,15 @@
     <string name="editor_conflict_body">Berkas ini diubah atau dihapus di luar editor.</string>
     <string name="editor_overwrite">Timpa</string>
     <string name="editor_save_as_failed">Gagal menyimpan. Nama mungkin sudah dipakai.</string>
+    <string name="marks_favorites">Favorit</string>
+    <string name="marks_recent">Terbaru</string>
+    <string name="marks_empty">Belum ada isi</string>
+    <string name="marks_remove">Hapus</string>
+    <string name="marks_clear">Bersihkan riwayat</string>
+    <string name="marks_missing">Item sudah tidak tersedia</string>
+    <string name="marks_added">Ditambahkan ke Favorit</string>
+    <string name="marks_removed">Dihapus dari Favorit</string>
+    <string name="marks_toggle">Favorit</string>
     <string name="float_shelf">Rak</string>
     <string name="float_clear">Bersihkan</string>
     <string name="float_collapse">Ciutkan</string>

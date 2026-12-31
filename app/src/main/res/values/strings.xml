@@ -673,6 +673,15 @@
     <string name="editor_conflict_body">This file was changed or removed outside the editor.</string>
     <string name="editor_overwrite">Overwrite</string>
     <string name="editor_save_as_failed">Could not save. The name may already be taken.</string>
+    <string name="marks_favorites">Favorites</string>
+    <string name="marks_recent">Recent</string>
+    <string name="marks_empty">Nothing here yet</string>
+    <string name="marks_remove">Remove</string>
+    <string name="marks_clear">Clear history</string>
+    <string name="marks_missing">Item is no longer available</string>
+    <string name="marks_added">Added to Favorites</string>
+    <string name="marks_removed">Removed from Favorites</string>
+    <string name="marks_toggle">Favorite</string>
     <string name="float_shelf">Shelf</string>
     <string name="float_clear">Clear</string>
     <string name="float_collapse">Collapse</string>
