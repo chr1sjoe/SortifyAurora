@@ -1,6 +1,18 @@
 package com.sortify.aurora.ui.preview
 
+import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.media3.common.MediaMetadata
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,15 +48,29 @@ import com.sortify.aurora.ui.theme.SortifyBrand
 import java.io.File
 import androidx.compose.foundation.layout.padding
 
+private fun decodeArtwork(data: ByteArray): ImageBitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1024) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    BitmapFactory.decodeByteArray(data, 0, data.size, options)?.asImageBitmap()
+}.getOrNull()
+
 @Composable
 fun MediaPreview(path: String, isVideo: Boolean) {
     val context = LocalContext.current
     val failed = remember(path) { mutableStateOf(false) }
+    var metadata by remember(path) { mutableStateOf(MediaMetadata.EMPTY) }
     val exo = remember(path) {
         ExoPlayer.Builder(context).build().apply {
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     failed.value = true
+                }
+
+                override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                    metadata = mediaMetadata
                 }
             })
             setMediaItem(MediaItem.fromUri(Uri.fromFile(File(path))))
@@ -77,12 +103,41 @@ fun MediaPreview(path: String, isVideo: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                SortifyIcons.Audio,
-                contentDescription = null,
-                tint = SortifyBrand.Cyan,
-                modifier = Modifier.size(56.dp)
+            val artworkData = metadata.artworkData
+            val artwork by produceState<ImageBitmap?>(null, artworkData) {
+                value = withContext(Dispatchers.Default) { artworkData?.let(::decodeArtwork) }
+            }
+            val cover = artwork
+            if (cover != null) {
+                Image(cover, contentDescription = null, modifier = Modifier.size(200.dp))
+            } else {
+                Icon(
+                    SortifyIcons.Audio,
+                    contentDescription = null,
+                    tint = SortifyBrand.Cyan,
+                    modifier = Modifier.size(56.dp)
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                metadata.title?.toString()?.takeIf { it.isNotBlank() } ?: File(path).nameWithoutExtension,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
+            listOfNotNull(metadata.artist, metadata.albumTitle)
+                .map { it.toString() }
+                .filter { it.isNotBlank() }
+                .forEach {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             Spacer(Modifier.height(16.dp))
             AndroidView(
                 factory = { ctx ->
