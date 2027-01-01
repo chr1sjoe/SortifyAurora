@@ -3,6 +3,7 @@ package com.sortify.aurora.privileged
 import android.os.ParcelFileDescriptor
 import android.content.Context
 import com.sortify.aurora.R
+import com.sortify.aurora.engine.RootScripts
 import com.sortify.aurora.util.AppStrings
 import java.util.concurrent.TimeUnit
 
@@ -14,6 +15,8 @@ object RootPrivilegedAccess : PrivilegedAccess {
     override val supportsShizuku: Boolean = true
 
     override fun describeVariant(): String = AppStrings.get(R.string.priv_full_variant)
+
+    private val TRANSFER_TIMEOUT_MS = 10 * 60 * 1000L
 
     @Volatile
     private var rootCache = false
@@ -36,10 +39,10 @@ object RootPrivilegedAccess : PrivilegedAccess {
     }
 
     override fun copyWithRoot(src: String, dst: String): Boolean =
-        safe(src) && safe(dst) && runSu("cp -r ${quote(src)} ${quote(dst)}") != null
+        safe(src) && safe(dst) && runSu(RootScripts.copy(src, dst), TRANSFER_TIMEOUT_MS) != null
 
     override fun moveWithRoot(src: String, dst: String): Boolean =
-        safe(src) && safe(dst) && runSu("mv ${quote(src)} ${quote(dst)}") != null
+        safe(src) && safe(dst) && runSu(RootScripts.move(src, dst), TRANSFER_TIMEOUT_MS) != null
 
     override fun makeDirWithRoot(path: String): Boolean =
         safe(path) && runSu("mkdir -p ${quote(path)}") != null
@@ -50,7 +53,7 @@ object RootPrivilegedAccess : PrivilegedAccess {
     private fun safe(path: String): Boolean =
         path.startsWith("/storage/") && !path.contains('\n') && !path.contains("..")
 
-    private fun quote(path: String): String = "'" + path.replace("'", "'\\''") + "'"
+    private fun quote(path: String): String = RootScripts.quote(path)
 
     override fun shizukuState(): ShizukuState = ShizukuBridge.state()
 
@@ -87,12 +90,12 @@ object RootPrivilegedAccess : PrivilegedAccess {
 
     override fun deleteWithShizuku(path: String): Boolean = ShizukuBridge.delete(path)
 
-    private fun runSu(command: String): String? = runCatching {
+    private fun runSu(command: String, timeoutMs: Long = 15_000L): String? = runCatching {
         val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
         var output = ""
         val reader = Thread { output = process.inputStream.bufferedReader().use { it.readText() } }
         reader.start()
-        reader.join(15_000L)
+        reader.join(timeoutMs)
         if (reader.isAlive) {
             process.destroy()
             return@runCatching null

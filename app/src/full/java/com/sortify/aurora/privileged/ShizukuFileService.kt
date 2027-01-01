@@ -3,6 +3,8 @@ package com.sortify.aurora.privileged
 import java.io.FileOutputStream
 import java.io.FileInputStream
 import android.os.ParcelFileDescriptor
+import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.TransferResult
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -24,25 +26,13 @@ class ShizukuFileService : IShizukuFileService.Stub() {
     override fun copyFile(src: String, dst: String): Long {
         val from = allowed(src) ?: return -1L
         val to = allowed(dst) ?: return -1L
-        if (!from.isFile || to.exists()) return -1L
-        to.parentFile?.mkdirs()
-        return try {
-            from.inputStream().use { input -> to.outputStream().use { output -> input.copyTo(output) } }
-            if (to.length() == from.length()) to.length() else {
-                to.delete()
-                -1L
-            }
-        } catch (e: Exception) {
-            to.delete()
-            -1L
-        }
+        return if (FileTransfer.copy(from, to) == TransferResult.DONE) to.length() else -1L
     }
 
     override fun moveFile(src: String, dst: String): Boolean {
         val from = allowed(src) ?: return false
-        val copied = copyFile(src, dst)
-        if (copied < 0) return false
-        return from.delete()
+        val to = allowed(dst) ?: return false
+        return FileTransfer.move(from, to) == TransferResult.DONE
     }
 
     override fun makeDirectory(path: String): Boolean {
