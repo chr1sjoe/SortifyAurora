@@ -63,7 +63,16 @@ fun MediaPreview(path: String, isVideo: Boolean) {
     val failed = remember(path) { mutableStateOf(false) }
     var metadata by remember(path) { mutableStateOf(MediaMetadata.EMPTY) }
     val exo = remember(path) {
-        ExoPlayer.Builder(context).build().apply {
+        ExoPlayer.Builder(context)
+            .setAudioAttributes(
+                androidx.media3.common.AudioAttributes.Builder()
+                    .setUsage(androidx.media3.common.C.USAGE_MEDIA)
+                    .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                true
+            )
+            .setHandleAudioBecomingNoisy(true)
+            .build().apply {
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     failed.value = true
