@@ -51,7 +51,7 @@ object ShizukuBridge {
         if (listenerAdded) return
         listenerAdded = true
         guard("pendengar") {
-            Shizuku.addBinderReceivedListenerSticky { guard("binder masuk") { bind() } }
+            Shizuku.addBinderReceivedListenerSticky { guard("binder received") { bind() } }
             Shizuku.addBinderDeadListener { service = null }
             Shizuku.addRequestPermissionResultListener { requestCode, grantResult ->
                 if (requestCode == REQUEST_CODE && grantResult == PackageManager.PERMISSION_GRANTED) {
@@ -87,7 +87,7 @@ object ShizukuBridge {
 
     fun requestPermission() {
         ensureListener()
-        guard("minta izin") {
+        guard("requesting permission") {
             if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
                 Shizuku.requestPermission(REQUEST_CODE)
             }
@@ -98,7 +98,7 @@ object ShizukuBridge {
         if (state() != ShizukuState.READY) return null
         val first = listOnce(path)
         if (first != null) return first
-        android.util.Log.w(TAG_SHIZUKU, "list pertama gagal, mencoba ulang: $path")
+        android.util.Log.w(TAG_SHIZUKU, "first list failed, retrying: $path")
         Thread.sleep(1_500)
         return listOnce(path)
     }
@@ -106,16 +106,16 @@ object ShizukuBridge {
     private fun listOnce(path: String): List<String>? {
         val remote = awaitService()
         if (remote == null) {
-            android.util.Log.w(TAG_SHIZUKU, "list: layanan belum terhubung ($path)")
+            android.util.Log.w(TAG_SHIZUKU, "list: service not connected ($path)")
             return null
         }
         return runCatching {
             remote.listDirectory(path)?.split('\n')?.filter { it.isNotEmpty() }?.also {
-                android.util.Log.d(TAG_SHIZUKU, "list $path -> ${it.size} entri")
+                android.util.Log.d(TAG_SHIZUKU, "list $path -> ${it.size} entries")
             }
         }.getOrElse { e ->
             lastError = "daftar: ${e.message ?: e.javaClass.simpleName}"
-            android.util.Log.w(TAG_SHIZUKU, "list gagal ($path): ${e.message}")
+            android.util.Log.w(TAG_SHIZUKU, "list failed ($path): ${e.message}")
             null
         }
     }
@@ -155,7 +155,7 @@ object ShizukuBridge {
         if (state() != ShizukuState.READY) return false
         val remote = awaitService() ?: return false
         return runCatching { block(remote) }.getOrElse { e ->
-            lastError = "operasi: ${e.message ?: e.javaClass.simpleName}"
+            lastError = "operation: ${e.message ?: e.javaClass.simpleName}"
             false
         }
     }

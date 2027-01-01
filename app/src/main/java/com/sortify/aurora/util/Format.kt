@@ -21,6 +21,6 @@ fun Long.toReadableSize(): String {
 
 fun Long?.toDateTime(): String {
     val millis = this
-    if (millis == null || millis <= 0L) return "Belum pernah"
+    if (millis == null || millis <= 0L) return AppStrings.get(com.sortify.aurora.R.string.never)
     return SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(millis))
 }

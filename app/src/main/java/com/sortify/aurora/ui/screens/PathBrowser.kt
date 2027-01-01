@@ -879,7 +879,7 @@ fun ColumnScope.PathBrowser(
         val initialName = when {
             single && first.isDirectory -> first.name
             single -> first.name.substringBeforeLast('.', first.name)
-            else -> File(current).name.ifBlank { "arsip" }
+            else -> File(current).name.ifBlank { AppStrings.get(R.string.default_archive_name) }
         }
         ArchiveDialog(
             initialName = initialName,

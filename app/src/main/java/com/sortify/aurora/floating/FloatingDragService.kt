@@ -56,6 +56,10 @@ class FloatingDragService : Service() {
     private val thumbs = LruCache<String, Bitmap>(40)
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.sortify.aurora.util.AppLocale.wrap(newBase))
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

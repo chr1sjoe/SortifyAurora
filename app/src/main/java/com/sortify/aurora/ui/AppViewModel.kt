@@ -263,7 +263,7 @@ class AppViewModel(private val app: SortifyApp) : ViewModel() {
 
     fun removeLocation(id: Long) {
         if (_run.value.running) {
-            viewModelScope.launch { _notices.emit("Tunggu organisasi selesai sebelum menghapus lokasi.") }
+            viewModelScope.launch { _notices.emit(AppStrings.get(R.string.wait_before_remove)) }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -495,7 +495,7 @@ class AppViewModel(private val app: SortifyApp) : ViewModel() {
                 _run.value = RunUi(error = AppStrings.get(R.string.organize_cancelled_msg))
                 throw e
             } catch (e: Exception) {
-                _run.value = RunUi(error = "Organisasi gagal: ${e.message ?: AppStrings.get(R.string.unknown_label)}")
+                _run.value = RunUi(error = AppStrings.get(R.string.organize_failed, e.message ?: AppStrings.get(R.string.unknown_label)).also { com.sortify.aurora.engine.AppLog.error(it, e) })
             }
         }
     }
@@ -510,7 +510,7 @@ class AppViewModel(private val app: SortifyApp) : ViewModel() {
 
     fun undo(batchId: Long) {
         if (_run.value.running) {
-            viewModelScope.launch { _notices.emit("Tunggu organisasi selesai sebelum membatalkan.") }
+            viewModelScope.launch { _notices.emit(AppStrings.get(R.string.wait_before_undo)) }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {

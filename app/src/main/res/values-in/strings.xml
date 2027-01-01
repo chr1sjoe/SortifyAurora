@@ -729,4 +729,9 @@
     <string name="import_result">%1$d dari %2$d berkas disimpan</string>
     <string name="log_title">Log</string>
     <string name="operation_running">Operasi berkas berjalan</string>
+    <string name="never">Belum pernah</string>
+    <string name="wait_before_remove">Tunggu penataan selesai sebelum menghapus lokasi.</string>
+    <string name="wait_before_undo">Tunggu penataan selesai sebelum membatalkan.</string>
+    <string name="organize_failed">Penataan gagal: %1$s</string>
+    <string name="default_archive_name">arsip</string>
 </resources>

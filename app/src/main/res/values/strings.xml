@@ -729,4 +729,9 @@
     <string name="import_result">%1$d of %2$d files saved</string>
     <string name="log_title">Log</string>
     <string name="operation_running">File operation running</string>
+    <string name="never">Never</string>
+    <string name="wait_before_remove">Wait for organizing to finish before removing a location.</string>
+    <string name="wait_before_undo">Wait for organizing to finish before undoing.</string>
+    <string name="organize_failed">Organizing failed: %1$s</string>
+    <string name="default_archive_name">archive</string>
 </resources>
