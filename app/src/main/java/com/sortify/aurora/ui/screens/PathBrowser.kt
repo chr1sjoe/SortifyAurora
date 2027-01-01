@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sortify.aurora.R
+import com.sortify.aurora.engine.TransferResult
 import com.sortify.aurora.convert.ArchiveType
 import com.sortify.aurora.convert.PathArchiver
 import com.sortify.aurora.engine.NameRules
@@ -234,12 +235,79 @@ fun ColumnScope.PathBrowser(
 
     var deletePercent by remember(rootPath) { mutableStateOf<Int?>(null) }
 
+    val failures = remember(rootPath) { mutableListOf<String>() }
+    var failedReport by remember(rootPath) { mutableStateOf<List<String>>(emptyList()) }
+
+    if (failedReport.isNotEmpty()) {
+        ReportDialog(stringResource(R.string.op_delete_failed, failedReport.size), failedReport) {
+            failedReport = emptyList()
+        }
+    }
+
+    var operation by remember(rootPath) { mutableStateOf<Int?>(null) }
+    var report by remember(rootPath) { mutableStateOf<Pair<String, List<String>>?>(null) }
+    val cancel = remember(rootPath) { java.util.concurrent.atomic.AtomicBoolean(false) }
+
+    operation?.let { TransferProgressDialog(it) { cancel.set(true) } }
+    report?.let { ReportDialog(it.first, it.second) { report = null } }
+
+    fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean) {
+        cancel.set(false)
+        operation = 0
+        scope.launch {
+            val lines = withContext(Dispatchers.IO) {
+                var succeeded = 0
+                val problems = mutableListOf<String>()
+                items.forEachIndexed { index, item ->
+                    val target = "$dest/${item.name}"
+                    val size = runCatching {
+                        java.io.File(item.path).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                    }.getOrDefault(0L)
+                    val names = PathAccess.list(dest)
+                    val result = when {
+                        cancel.get() -> TransferResult.CANCELLED
+                        names == null -> TransferResult.FAILED
+                        names.any { it.name == item.name } -> TransferResult.TARGET_EXISTS
+                        else -> PathAccess.transfer(item.path, target, move, { cancel.get() }) { bytes ->
+                            val part = if (size > 0) bytes.toFloat() / size else 0f
+                            operation = ((index + part.coerceAtMost(1f)) * 100 / items.size).toInt()
+                        }
+                    }
+                    if (result == TransferResult.DONE) {
+                        succeeded++
+                        if (move) com.sortify.aurora.engine.FileMarks.renamed(context, item.path, target)
+                    } else {
+                        val reason = when (result) {
+                            TransferResult.TARGET_EXISTS -> R.string.op_reason_exists
+                            TransferResult.SOURCE_MISSING -> R.string.op_reason_missing
+                            TransferResult.CANCELLED -> R.string.op_reason_cancelled
+                            TransferResult.SOURCE_KEPT -> R.string.op_reason_source_kept
+                            else -> R.string.op_reason_failed
+                        }
+                        problems.add("${item.name}: ${AppStrings.get(reason)}")
+                    }
+                }
+                succeeded to problems
+            }
+            operation = null
+            report = AppStrings.get(R.string.op_summary, lines.first, items.size) to lines.second
+            selected = emptySet()
+            selectMode = false
+            reload++
+        }
+    }
+
     fun launchDelete(items: List<FsEntry>, singleFailMessage: Int, action: (FsEntry) -> Boolean) {
         var done = 0
         deletePercent = 0
+        failures.clear()
+        failedReport = emptyList()
         launchAction(items, singleFailMessage) { item ->
+            val before = failures.size
             val ok = action(item)
+            if (!ok && failures.size == before) failures.add(item.path)
             done++
+            if (done == items.size) failedReport = failures.toList()
             deletePercent = if (done == items.size) null else done * 100 / items.size
             ok
         }
@@ -728,18 +796,7 @@ fun ColumnScope.PathBrowser(
         PathPickerDialog(
             onPick = { dest ->
                 copying = null
-                launchAction(copyingNow, R.string.path_op_failed) { item ->
-                    val taken = PathAccess.list(dest)?.any { it.name == item.name } ?: true
-                    val target = "$dest/${item.name}"
-                    when {
-                        taken -> false
-                        moving -> PathAccess.move(item.path, target).also {
-                            if (it) com.sortify.aurora.engine.FileMarks.renamed(context, item.path, target)
-                        }
-                        item.isDirectory -> PathAccess.copyDir(item.path, dest)
-                        else -> PathAccess.copy(item.path, target)
-                    }
-                }
+                launchTransfer(copyingNow, dest, moving)
             },
             onDismiss = { copying = null }
         )
@@ -816,7 +873,7 @@ fun ColumnScope.PathBrowser(
                         if (StoragePaths.isRestricted(current) && deletingNow.none { it.isDirectory }) R.string.access_denied
                         else R.string.path_delete_partial
                     ) { item ->
-                        if (item.isDirectory) PathAccess.deleteTree(item.path) else PathAccess.delete(item.path)
+                        if (item.isDirectory) PathAccess.deleteTree(item.path).also { failures.addAll(it) }.isEmpty() else PathAccess.delete(item.path)
                     }
                 }) { Text(stringResource(R.string.trash_purge)) }
             },

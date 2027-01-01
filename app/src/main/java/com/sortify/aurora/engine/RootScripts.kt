@@ -5,7 +5,7 @@ object RootScripts {
 
     fun deleteTree(path: String): String {
         val p = quote(path)
-        return "[ -d $p ] && [ ! -L $p ] && rm -rf $p && [ ! -e $p ]"
+        return "[ -d $p ] && [ ! -L $p ] || exit 1; rm -rf $p 2>/dev/null; if [ -e $p ]; then find $p | head -n 50; fi"
     }
 
     fun copy(src: String, dst: String): String =

@@ -80,9 +80,11 @@ object RootPrivilegedAccess : PrivilegedAccess {
     override fun renameWithShizuku(path: String, newName: String) = ShizukuBridge.rename(path, newName)
     override fun deleteTreeWithShizuku(path: String) = ShizukuBridge.deleteTree(path)
 
-    override fun deleteTreeWithRoot(path: String): Boolean =
-        safe(path) && !com.sortify.aurora.engine.FolderDelete.isProtected(path) &&
-            runSu(RootScripts.deleteTree(path), TRANSFER_TIMEOUT_MS) != null
+    override fun deleteTreeWithRoot(path: String): List<String> {
+        if (!safe(path) || com.sortify.aurora.engine.FolderDelete.isProtected(path)) return listOf(path)
+        val output = runSu(RootScripts.deleteTree(path), TRANSFER_TIMEOUT_MS) ?: return listOf(path)
+        return output.lines().filter { it.isNotBlank() }
+    }
 
     override fun deleteEmptyDirWithShizuku(path: String) = ShizukuBridge.deleteEmptyDir(path)
 

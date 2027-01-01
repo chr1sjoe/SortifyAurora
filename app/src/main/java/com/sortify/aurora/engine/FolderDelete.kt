@@ -8,14 +8,18 @@ object FolderDelete {
 
     fun isProtected(path: String): Boolean = path == "/storage/emulated" || PROTECTED.matches(path)
 
-    fun delete(root: File): Boolean {
-        if (Files.isSymbolicLink(root.toPath()) || !root.isDirectory || isProtected(root.path)) return false
-        runCatching { deleteNode(root) }
-        return !root.exists()
+    fun delete(root: File): Boolean = deleteReporting(root).isEmpty()
+
+    fun deleteReporting(root: File): List<String> {
+        if (Files.isSymbolicLink(root.toPath()) || !root.isDirectory || isProtected(root.path)) return listOf(root.path)
+        val failed = mutableListOf<String>()
+        runCatching { deleteNode(root, failed) }
+        if (failed.isEmpty() && root.exists()) failed.add(root.path)
+        return failed
     }
 
-    private fun deleteNode(node: File) {
-        if (!Files.isSymbolicLink(node.toPath())) node.listFiles()?.forEach(::deleteNode)
-        node.delete()
+    private fun deleteNode(node: File, failed: MutableList<String>) {
+        if (!Files.isSymbolicLink(node.toPath())) node.listFiles()?.forEach { deleteNode(it, failed) }
+        if (!node.delete() && node.exists() && node.listFiles().isNullOrEmpty()) failed.add(node.path)
     }
 }

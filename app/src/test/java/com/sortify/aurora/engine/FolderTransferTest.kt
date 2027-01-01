@@ -35,6 +35,15 @@ class FolderTransferTest {
     }
 
     @Test
+    fun cancelKeepsSourceAndLeavesNothing() {
+        val from = source()
+        val out = temp.newFolder("out")
+        assertEquals(TransferResult.CANCELLED, FolderTransfer.move(from, File(out, "src"), { true }))
+        assertEquals("isi", File(from, "sub/a.txt").readText())
+        assertEquals(0, out.list()!!.size)
+    }
+
+    @Test
     fun rootScriptMovesFolder() {
         val from = source()
         val to = File(temp.newFolder("out"), "src")

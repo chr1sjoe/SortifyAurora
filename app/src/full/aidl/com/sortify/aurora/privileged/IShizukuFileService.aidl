@@ -23,7 +23,7 @@ interface IShizukuFileService {
 
     boolean deleteEmptyDirectory(String path) = 10;
 
-    boolean deleteTree(String path) = 11;
+    String[] deleteTree(String path) = 11;
 
     void destroy() = 16777114;
 }

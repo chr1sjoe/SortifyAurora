@@ -153,12 +153,36 @@ object PathAccess {
         return FolderTransfer.copy(File(source), File(target)) == TransferResult.DONE
     }
 
-    fun deleteTree(path: String): Boolean {
-        val p = resolve(path) ?: return false
-        if (FolderDelete.isProtected(p)) return false
+    fun deleteTree(path: String): List<String> {
+        val p = resolve(path) ?: return listOf(path)
+        if (FolderDelete.isProtected(p)) return listOf(p)
         if (needsPrivileged(p)) return if (useRoot()) privileged.deleteTreeWithRoot(p) else privileged.deleteTreeWithShizuku(p)
-        if (!hasDirectAccess()) return false
-        return FolderDelete.delete(File(p))
+        if (!hasDirectAccess()) return listOf(p)
+        return FolderDelete.deleteReporting(File(p))
+    }
+
+    fun transfer(
+        src: String,
+        dst: String,
+        move: Boolean,
+        isCancelled: () -> Boolean,
+        onProgress: (Long) -> Unit
+    ): TransferResult {
+        val s = resolve(src) ?: return TransferResult.SOURCE_MISSING
+        val d = resolve(dst) ?: return TransferResult.FAILED
+        if (needsPrivileged(s) || needsPrivileged(d)) {
+            val ok = if (move) move(s, d) else copy(s, d)
+            return if (ok) TransferResult.DONE else TransferResult.FAILED
+        }
+        if (!hasDirectAccess()) return TransferResult.FAILED
+        val from = File(s)
+        val to = File(d)
+        return when {
+            from.isDirectory && move -> FolderTransfer.move(from, to, isCancelled, onProgress)
+            from.isDirectory -> FolderTransfer.copy(from, to, isCancelled, onProgress)
+            move -> FileTransfer.move(from, to, isCancelled, onProgress)
+            else -> FileTransfer.copy(from, to, isCancelled, onProgress)
+        }
     }
 
     fun deleteEmptyDir(path: String): Boolean {

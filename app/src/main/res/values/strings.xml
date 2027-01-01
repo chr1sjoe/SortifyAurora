@@ -698,4 +698,11 @@
     <string name="path_action_move">Move</string>
     <string name="path_confirm_delete_folders">Folders are deleted with everything inside and cannot be restored.</string>
     <string name="path_delete_partial">Some items could not be deleted. Deleted content cannot be restored.</string>
+    <string name="op_delete_failed">%1$d items could not be deleted</string>
+    <string name="op_summary">%1$d of %2$d completed</string>
+    <string name="op_reason_exists">name already exists</string>
+    <string name="op_reason_missing">source not found</string>
+    <string name="op_reason_cancelled">cancelled</string>
+    <string name="op_reason_source_kept">copied, source could not be removed</string>
+    <string name="op_reason_failed">failed</string>
 </resources>

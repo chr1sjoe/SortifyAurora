@@ -698,4 +698,11 @@
     <string name="path_action_move">Pindahkan</string>
     <string name="path_confirm_delete_folders">Folder dihapus beserta seluruh isinya dan tidak bisa dipulihkan.</string>
     <string name="path_delete_partial">Sebagian item gagal dihapus. Yang sudah terhapus tidak bisa dikembalikan.</string>
+    <string name="op_delete_failed">%1$d item gagal dihapus</string>
+    <string name="op_summary">%1$d dari %2$d selesai</string>
+    <string name="op_reason_exists">nama sudah ada</string>
+    <string name="op_reason_missing">sumber tidak ditemukan</string>
+    <string name="op_reason_cancelled">dibatalkan</string>
+    <string name="op_reason_source_kept">tersalin, sumber gagal dihapus</string>
+    <string name="op_reason_failed">gagal</string>
 </resources>
