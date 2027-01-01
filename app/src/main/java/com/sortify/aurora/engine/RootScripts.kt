@@ -3,7 +3,23 @@ package com.sortify.aurora.engine
 object RootScripts {
     fun quote(path: String): String = "'" + path.replace("'", "'\\''") + "'"
 
-    fun copy(src: String, dst: String): String {
+    fun copy(src: String, dst: String): String =
+        "if [ -d ${quote(src)} ]; then ${copyFolder(src, dst)}; else ${copyOne(src, dst)}; fi"
+
+    private fun listing(path: String) = "\$(cd $path && find . -exec stat -c '%n %F' {} + | sort && " +
+        "find . -type f -exec stat -c '%n %s' {} + | sort)"
+
+    private fun copyFolder(src: String, dst: String): String {
+        if (dst.startsWith("$src/")) return "exit 1"
+        val s = quote(src)
+        val d = quote(dst)
+        val part = quote(dst.substringBeforeLast('/') + "/.sortify-") + "\$\$.part"
+        return "[ ! -e $d ] && [ ! -L $d ] && [ -z \"\$(find $s -type l)\" ] || exit 1; t=$part; " +
+            "trap 'rm -rf \"\$t\"' EXIT HUP INT TERM; cp -R $s \"\$t\" && " +
+            "[ \"${listing(s)}\" = \"${listing("\"\$t\"")}\" ] && mv -n \"\$t\" $d && [ ! -e \"\$t\" ]"
+    }
+
+    private fun copyOne(src: String, dst: String): String {
         val s = quote(src)
         val d = quote(dst)
         val part = quote(dst.substringBeforeLast('/') + "/.sortify-") + "\$\$.part"
@@ -18,7 +34,8 @@ object RootScripts {
         return if (src.substringBeforeLast('/') == dst.substringBeforeLast('/')) {
             "[ -f $s ] || [ -d $s ] || exit 1; [ ! -e $d ] && [ ! -L $d ] && mv -n $s $d && [ ! -e $s ]"
         } else {
-            copy(src, dst) + " && rm -f $s"
+            "if [ -d $s ]; then ${copyFolder(src, dst)} && [ \"${listing(s)}\" = \"${listing(d)}\" ] && rm -rf $s; " +
+                "else ${copyOne(src, dst)} && rm -f $s; fi"
         }
     }
 }

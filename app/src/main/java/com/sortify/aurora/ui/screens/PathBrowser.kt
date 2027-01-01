@@ -114,6 +114,7 @@ fun ColumnScope.PathBrowser(
     var deleting by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
     val floatContext = androidx.compose.ui.platform.LocalContext.current
     var copying by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
+    var moving by remember(rootPath) { mutableStateOf(false) }
     var archiving by remember(rootPath) { mutableStateOf<List<FsEntry>?>(null) }
     var selected by remember(rootPath) { mutableStateOf<Set<String>>(emptySet()) }
     var selectMode by remember(rootPath) { mutableStateOf(false) }
@@ -393,7 +394,10 @@ fun ColumnScope.PathBrowser(
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    TextButton(onClick = { copying = selectedItems }) {
+                    TextButton(onClick = { moving = true; copying = selectedItems }) {
+                        Text(stringResource(R.string.path_action_move))
+                    }
+                    TextButton(onClick = { moving = false; copying = selectedItems }) {
                         Text(stringResource(R.string.path_action_copy))
                     }
                     TextButton(onClick = {
@@ -729,6 +733,9 @@ fun ColumnScope.PathBrowser(
                     val target = "$dest/${item.name}"
                     when {
                         taken -> false
+                        moving -> PathAccess.move(item.path, target).also {
+                            if (it) com.sortify.aurora.engine.FileMarks.renamed(context, item.path, target)
+                        }
                         item.isDirectory -> PathAccess.copyDir(item.path, dest)
                         else -> PathAccess.copy(item.path, target)
                     }

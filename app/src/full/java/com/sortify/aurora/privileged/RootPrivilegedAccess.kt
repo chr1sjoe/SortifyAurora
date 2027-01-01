@@ -42,7 +42,7 @@ object RootPrivilegedAccess : PrivilegedAccess {
         safe(src) && safe(dst) && runSu(RootScripts.copy(src, dst), TRANSFER_TIMEOUT_MS) != null
 
     override fun moveWithRoot(src: String, dst: String): Boolean =
-        safe(src) && safe(dst) && runSu(RootScripts.move(src, dst), TRANSFER_TIMEOUT_MS) != null
+        safe(src) && safe(dst) && !Regex(".*/Android(/data|/obb|/media)?").matches(src) && runSu(RootScripts.move(src, dst), TRANSFER_TIMEOUT_MS) != null
 
     override fun makeDirWithRoot(path: String): Boolean =
         safe(path) && runSu("mkdir -p ${quote(path)}") != null

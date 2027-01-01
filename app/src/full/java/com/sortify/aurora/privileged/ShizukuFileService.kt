@@ -4,6 +4,7 @@ import java.io.FileOutputStream
 import java.io.FileInputStream
 import android.os.ParcelFileDescriptor
 import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.FolderTransfer
 import com.sortify.aurora.engine.TransferResult
 import java.io.File
 import kotlin.system.exitProcess
@@ -26,12 +27,14 @@ class ShizukuFileService : IShizukuFileService.Stub() {
     override fun copyFile(src: String, dst: String): Long {
         val from = allowed(src) ?: return -1L
         val to = allowed(dst) ?: return -1L
+        if (from.isDirectory) return if (FolderTransfer.copy(from, to) == TransferResult.DONE) 0L else -1L
         return if (FileTransfer.copy(from, to) == TransferResult.DONE) to.length() else -1L
     }
 
     override fun moveFile(src: String, dst: String): Boolean {
         val from = allowed(src) ?: return false
         val to = allowed(dst) ?: return false
+        if (from.isDirectory) return insideAppFolder(from) && FolderTransfer.move(from, to) == TransferResult.DONE
         return FileTransfer.move(from, to) == TransferResult.DONE
     }
 

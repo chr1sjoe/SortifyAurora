@@ -695,4 +695,5 @@
     <string name="float_folder_unsupported">Other apps cannot receive a folder by drag yet</string>
     <string name="float_previous">Previous</string>
     <string name="float_next">Next</string>
+    <string name="path_action_move">Move</string>
 </resources>

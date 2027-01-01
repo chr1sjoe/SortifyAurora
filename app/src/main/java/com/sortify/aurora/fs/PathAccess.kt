@@ -1,6 +1,7 @@
 package com.sortify.aurora.fs
 
 import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.FolderTransfer
 import com.sortify.aurora.engine.TransferResult
 import java.io.InputStream
 import android.os.ParcelFileDescriptor
@@ -145,31 +146,10 @@ object PathAccess {
     fun copyDir(path: String, targetDir: String): Boolean {
         val source = resolve(path) ?: return false
         val destParent = resolve(targetDir) ?: return false
-        if (!allowedFolderOp(source, destParent)) return false
-        val src = File(source)
-        val dst = File(destParent, src.name)
-        if (dst.exists()) return false
-        if (dst.canonicalPath.startsWith(src.canonicalPath + File.separator)) return false
-        val ok = copyTree(src, dst)
-        if (!ok) dst.deleteRecursively()
-        return ok
-    }
-
-    private fun copyTree(src: File, dst: File): Boolean {
-        if (!dst.mkdirs()) return false
-        val children = src.listFiles() ?: return false
-        for (child in children) {
-            val target = File(dst, child.name)
-            val ok = if (child.isDirectory) copyTree(child, target) else copy(child.path, target.path)
-            if (!ok) return false
-        }
-        return true
-    }
-
-        private fun allowedFolderOp(source: String, destParent: String): Boolean {
-        if (StoragePaths.isRestricted(source) || StoragePaths.isRestricted(destParent)) return false
+        val target = "$destParent/${source.substringAfterLast('/')}"
+        if (needsPrivileged(source) || needsPrivileged(target)) return copy(source, target)
         if (!hasDirectAccess()) return false
-        return File(source).isDirectory && File(destParent).isDirectory
+        return FolderTransfer.copy(File(source), File(target)) == TransferResult.DONE
     }
 
     fun deleteEmptyDir(path: String): Boolean {
@@ -192,6 +172,7 @@ object PathAccess {
         val s = resolve(src) ?: return false
         val d = resolve(dst) ?: return false
         if (needsPrivileged(s) || needsPrivileged(d)) return (if (useRoot()) privileged.moveWithRoot(s, d) else privileged.moveWithShizuku(s, d))
+        if (File(s).isDirectory) return FolderTransfer.move(File(s), File(d)) == TransferResult.DONE
         return FileTransfer.move(File(s), File(d)) == TransferResult.DONE
     }
 }
