@@ -263,6 +263,7 @@ fun ColumnScope.PathBrowser(
     fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean, picked: Map<String, CollisionChoice> = emptyMap()) {
         cancel.set(false)
         operation = 0
+        com.sortify.aurora.external.OperationService.start(floatContext)
         scope.launch {
             val lines = withContext(Dispatchers.IO) {
                 var succeeded = 0
@@ -314,6 +315,7 @@ fun ColumnScope.PathBrowser(
                 }
                 succeeded to problems
             }
+            com.sortify.aurora.external.OperationService.stop(floatContext)
             operation = null
             report = AppStrings.get(R.string.op_summary, lines.first, items.size) to lines.second
             selected = emptySet()
