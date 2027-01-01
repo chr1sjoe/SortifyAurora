@@ -261,6 +261,7 @@ object PathAccess {
 
     fun move(src: String, dst: String): Boolean {
         val ok = moveImpl(src, dst)
+        if (ok) onMoved(src, dst)
         AppLog.result("move $src -> $dst", ok)
         return ok
     }
@@ -280,10 +281,13 @@ object PathAccess {
         onProgress: (Long) -> Unit
     ): TransferResult {
         val result = transferImpl(src, dst, move, isCancelled, onProgress)
+        if (move && result == TransferResult.DONE) onMoved(src, dst)
         val line = "${if (move) "move" else "copy"} $src -> $dst: $result"
         if (result == TransferResult.DONE) AppLog.info(line) else AppLog.error(line)
         return result
     }
+
+    var onMoved: (String, String) -> Unit = { _, _ -> }
 
 
 }

@@ -52,6 +52,9 @@ class SortifyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppStrings.init(this)
+        com.sortify.aurora.fs.PathAccess.onMoved = { from, to ->
+            com.sortify.aurora.engine.FileMarks.renamed(this, from, to)
+        }
         logStartup()
         Notifications.createChannels(this)
         StatsRefreshScheduler.schedule(this)
