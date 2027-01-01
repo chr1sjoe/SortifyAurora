@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.sortify.aurora.R
 import com.sortify.aurora.engine.AppLog
 import com.sortify.aurora.engine.SafeFiles
+import com.sortify.aurora.engine.UniqueName
 import com.sortify.aurora.fs.PathAccess
 import com.sortify.aurora.ui.screens.PathPickerDialog
 import com.sortify.aurora.ui.theme.SortifyTheme
@@ -76,12 +77,26 @@ class ImportActivity : ComponentActivity() {
             } ?: uri.lastPathSegment
         )
         val input = contentResolver.openInputStream(uri)!!
-        val ok = !PathAccess.isPrivilegedFolder(dir.path) && SafeFiles.store(input, dir, name) != null
+        val ok = if (!PathAccess.isPrivilegedFolder(dir.path)) SafeFiles.store(input, dir, name) != null
+        else saveRestricted(input, dir, name)
         AppLog.result("import $name -> ${dir.path}", ok)
         ok
     }.getOrElse {
         AppLog.error("import failed", it)
         false
+    }
+
+    private fun saveRestricted(input: java.io.InputStream, dir: File, name: String): Boolean {
+        val staged = File.createTempFile("import", ".tmp", cacheDir)
+        return try {
+            input.use { source -> staged.outputStream().use { source.copyTo(it) } }
+            val taken = PathAccess.list(dir.path)?.map { it.name }?.toSet() ?: return false
+            val target = "${dir.path}/${UniqueName.of(name, false, taken)}"
+            if (!PathAccess.createFile(target)) return false
+            PathAccess.replaceFromFile(target, staged).also { if (!it) PathAccess.delete(target) }
+        } finally {
+            staged.delete()
+        }
     }
 
     private fun done(message: String) {

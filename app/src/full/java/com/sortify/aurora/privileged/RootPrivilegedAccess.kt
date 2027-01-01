@@ -75,6 +75,9 @@ object RootPrivilegedAccess : PrivilegedAccess {
     override fun requestShizukuPermission() = ShizukuBridge.requestPermission()
 
     override fun openReadWithShizuku(path: String) = ShizukuBridge.openRead(path)
+    override fun replaceWithRoot(path: String, sourcePath: String): Boolean =
+        safe(path) && runSu(RootScripts.replace(sourcePath, path), TRANSFER_TIMEOUT_MS) != null
+
     override fun replaceWithShizuku(path: String, source: ParcelFileDescriptor) = ShizukuBridge.replace(path, source)
     override fun createFileWithShizuku(path: String) = ShizukuBridge.createFile(path)
     override fun renameWithShizuku(path: String, newName: String) = ShizukuBridge.rename(path, newName)

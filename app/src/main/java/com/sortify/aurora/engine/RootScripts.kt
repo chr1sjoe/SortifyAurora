@@ -3,6 +3,14 @@ package com.sortify.aurora.engine
 object RootScripts {
     fun quote(path: String): String = "'" + path.replace("'", "'\\''") + "'"
 
+    fun replace(src: String, dst: String): String {
+        val s = quote(src)
+        val d = quote(dst)
+        val part = quote(dst.substringBeforeLast('/') + "/.sortify-") + "\$\$.part"
+        return "[ -f $s ] && [ -f $d ] || exit 1; t=$part; trap 'rm -f \"\$t\"' EXIT HUP INT TERM; " +
+            "cp $s \"\$t\" && [ \"\$(stat -c %s $s)\" = \"\$(stat -c %s \"\$t\")\" ] && mv -f \"\$t\" $d"
+    }
+
     fun deleteTree(path: String): String {
         val p = quote(path)
         return "[ -d $p ] && [ ! -L $p ] || exit 1; rm -rf $p 2>/dev/null; if [ -e $p ]; then find $p | head -n 50; fi"

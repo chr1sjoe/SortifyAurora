@@ -30,7 +30,6 @@ import java.io.File
 
 object ExternalEdit {
     private const val PREFS = "external_edit"
-    private const val DIRECT_LIMIT = 32L * 1024 * 1024
 
     class Session(val path: String, val copy: File, val baseline: String)
 
@@ -71,14 +70,11 @@ object ExternalEdit {
         true
     }.getOrDefault(false)
 
-    fun save(context: Context, session: Session): Boolean = runCatching {
-        val direct = PathAccess.hasDirectAccess() && !PathAccess.isPrivilegedFolder(session.path)
-        val ok = if (direct) SafeFiles.overwrite(session.copy, File(session.path))
-        else session.copy.length() <= DIRECT_LIMIT &&
-            PathAccess.write(session.path, session.copy.readBytes(), context.cacheDir)
+    fun save(context: Context, session: Session): Boolean {
+        val ok = PathAccess.replaceFromFile(session.path, session.copy)
         if (ok) clear(context)
-        ok
-    }.getOrDefault(false)
+        return ok
+    }
 
     fun clear(context: Context) {
         prefs(context).edit().clear().apply()

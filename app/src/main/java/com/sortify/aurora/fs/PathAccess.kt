@@ -289,5 +289,17 @@ object PathAccess {
 
     var onMoved: (String, String) -> Unit = { _, _ -> }
 
-
+    fun replaceFromFile(path: String, source: File): Boolean {
+        val p = resolve(path) ?: return false
+        val ok = runCatching {
+            when {
+                !needsPrivileged(p) -> hasDirectAccess() && SafeFiles.overwrite(source, File(p))
+                useRoot() -> privileged.replaceWithRoot(p, source.path)
+                else -> ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY)
+                    .use { privileged.replaceWithShizuku(p, it) }
+            }
+        }.getOrDefault(false)
+        AppLog.result("replace $path", ok)
+        return ok
+    }
 }

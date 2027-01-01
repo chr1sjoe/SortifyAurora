@@ -19,6 +19,7 @@ interface PrivilegedAccess {
     fun requestShizukuPermission()
 
     fun openReadWithShizuku(path: String): ParcelFileDescriptor? = null
+    fun replaceWithRoot(path: String, sourcePath: String): Boolean = false
     fun replaceWithShizuku(path: String, source: ParcelFileDescriptor): Boolean = false
     fun createFileWithShizuku(path: String): Boolean = false
     fun renameWithShizuku(path: String, newName: String): Boolean = false
