@@ -711,4 +711,9 @@
     <string name="op_collision_body">Sebagian item sudah ada di tujuan. File yang ada tidak akan ditimpa.</string>
     <string name="op_keep_both">Simpan keduanya</string>
     <string name="op_skip">Lewati</string>
+    <string name="op_source">Sumber: %1$s</string>
+    <string name="op_existing">Yang ada: %1$s</string>
+    <string name="op_replace">Ganti</string>
+    <string name="op_replace_note">Ganti memindahkan item lama ke Sampah; di folder terbatas dihapus permanen. Folder tidak digabung.</string>
+    <string name="op_apply_all">Lakukan ke semua</string>
 </resources>

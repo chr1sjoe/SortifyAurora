@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Checkbox
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,19 +60,39 @@ fun ReportDialog(title: String, lines: List<String>, onDismiss: () -> Unit) {
     )
 }
 
+
+class Conflict(val name: String, val sourceInfo: String, val targetInfo: String)
+
+enum class CollisionChoice { SKIP, KEEP_BOTH, REPLACE }
+
 @Composable
-fun CollisionDialog(onSkip: () -> Unit, onKeepBoth: () -> Unit, onDismiss: () -> Unit) {
+fun CollisionDialog(conflict: Conflict, onChoose: (CollisionChoice, Boolean) -> Unit, onDismiss: () -> Unit) {
+    var all by remember(conflict) { mutableStateOf(false) }
     AlertDialog(
         containerColor = glassDialogColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.op_collision_title)) },
-        text = { Text(stringResource(R.string.op_collision_body)) },
-        confirmButton = { TextButton(onClick = onKeepBoth) { Text(stringResource(R.string.op_keep_both)) } },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.op_skip)) }
+        text = {
+            Column {
+                Text(conflict.name)
+                Text(stringResource(R.string.op_source, conflict.sourceInfo), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.op_existing, conflict.targetInfo), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.op_replace_note), style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = all, onCheckedChange = { all = it })
+                    Text(stringResource(R.string.op_apply_all))
+                }
+                listOf(
+                    CollisionChoice.REPLACE to R.string.op_replace,
+                    CollisionChoice.KEEP_BOTH to R.string.op_keep_both,
+                    CollisionChoice.SKIP to R.string.op_skip
+                ).forEach { (choice, label) ->
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { onChoose(choice, all) }) {
+                        Text(stringResource(label))
+                    }
+                }
             }
-        }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }

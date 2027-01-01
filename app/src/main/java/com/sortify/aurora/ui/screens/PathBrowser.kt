@@ -252,8 +252,10 @@ fun ColumnScope.PathBrowser(
     report?.let { ReportDialog(it.first, it.second) { report = null } }
 
     var collision by remember(rootPath) { mutableStateOf<Triple<List<FsEntry>, String, Boolean>?>(null) }
+    var conflicts by remember(rootPath) { mutableStateOf<List<Conflict>>(emptyList()) }
+    var choices by remember(rootPath) { mutableStateOf<Map<String, CollisionChoice>>(emptyMap()) }
 
-    fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean, keepBoth: Boolean = false) {
+    fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean, picked: Map<String, CollisionChoice> = emptyMap()) {
         cancel.set(false)
         operation = 0
         scope.launch {
@@ -263,7 +265,8 @@ fun ColumnScope.PathBrowser(
                 items.forEachIndexed { index, item ->
                     val names = PathAccess.list(dest)
                     val taken = names.orEmpty().map { it.name }.toSet()
-                    val name = if (keepBoth) com.sortify.aurora.engine.UniqueName.of(item.name, item.isDirectory, taken) else item.name
+                    val choice = picked[item.name]
+                    val name = if (choice == CollisionChoice.KEEP_BOTH) com.sortify.aurora.engine.UniqueName.of(item.name, item.isDirectory, taken) else item.name
                     val target = "$dest/$name"
                     val size = runCatching {
                         java.io.File(item.path).walkTopDown().filter { it.isFile }.sumOf { it.length() }
@@ -271,10 +274,21 @@ fun ColumnScope.PathBrowser(
                     val result = when {
                         cancel.get() -> TransferResult.CANCELLED
                         names == null -> TransferResult.FAILED
-                        name in taken -> TransferResult.TARGET_EXISTS
-                        else -> PathAccess.transfer(item.path, target, move, { cancel.get() }) { bytes ->
-                            val part = if (size > 0) bytes.toFloat() / size else 0f
-                            operation = ((index + part.coerceAtMost(1f)) * 100 / items.size).toInt()
+                        name in taken && (choice != CollisionChoice.REPLACE || item.path == target ||
+                            item.path.startsWith("$target/")) -> TransferResult.TARGET_EXISTS
+                        else -> {
+                            val run = {
+                                PathAccess.transfer(item.path, target, move, { cancel.get() }) { bytes ->
+                                    val part = if (size > 0) bytes.toFloat() / size else 0f
+                                    operation = ((index + part.coerceAtMost(1f)) * 100 / items.size).toInt()
+                                }
+                            }
+                            if (name !in taken) run() else com.sortify.aurora.engine.SafeFiles.replace(
+                                target,
+                                "$dest/" + com.sortify.aurora.engine.UniqueName.of("$name.lama", true, taken),
+                                { from, to -> PathAccess.move(from, to) },
+                                run
+                            ) { old -> discardReplaced(floatContext, old) }
                         }
                     }
                     if (result == TransferResult.DONE) {
@@ -304,14 +318,18 @@ fun ColumnScope.PathBrowser(
     }
 
     collision?.let { (items, dest, move) ->
+        val conflict = conflicts.firstOrNull() ?: return@let
         CollisionDialog(
-            onSkip = {
-                collision = null
-                launchTransfer(items, dest, move)
-            },
-            onKeepBoth = {
-                collision = null
-                launchTransfer(items, dest, move, keepBoth = true)
+            conflict = conflict,
+            onChoose = { choice, all ->
+                val answered = if (all) conflicts else listOf(conflict)
+                val next = choices + answered.associate { it.name to choice }
+                choices = next
+                conflicts = conflicts - answered.toSet()
+                if (conflicts.isEmpty()) {
+                    collision = null
+                    launchTransfer(items, dest, move, next)
+                }
             },
             onDismiss = { collision = null }
         )
@@ -818,9 +836,16 @@ fun ColumnScope.PathBrowser(
                 copying = null
                 val move = moving
                 scope.launch {
-                    val names = withContext(Dispatchers.IO) { PathAccess.list(dest)?.map { it.name }?.toSet().orEmpty() }
-                    if (copyingNow.any { it.name in names }) collision = Triple(copyingNow, dest, move)
-                    else launchTransfer(copyingNow, dest, move)
+                    val found = withContext(Dispatchers.IO) {
+                        val existing = PathAccess.list(dest).orEmpty().map { it.name }.toSet()
+                        copyingNow.filter { it.name in existing }.map {
+                            Conflict(it.name, describe(it.path), describe("$dest/${it.name}"))
+                        }
+                    }
+                    choices = emptyMap()
+                    conflicts = found
+                    if (found.isEmpty()) launchTransfer(copyingNow, dest, move)
+                    else collision = Triple(copyingNow, dest, move)
                 }
             },
             onDismiss = { copying = null }
@@ -917,5 +942,22 @@ fun ColumnScope.PathBrowser(
                 }
             }
         )
+    }
+}
+
+private fun describe(path: String): String {
+    val file = java.io.File(path)
+    if (!file.exists()) return "-"
+    val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
+        .format(java.util.Date(file.lastModified()))
+    return if (file.isDirectory) date else "${file.length() / 1024} KB, $date"
+}
+
+private fun discardReplaced(context: android.content.Context, path: String) {
+    val root = volumeRoots(context).firstOrNull { path.startsWith(it.path + "/") }
+    val trashed = root != null && !StoragePaths.isRestricted(path) &&
+        com.sortify.aurora.engine.TrashStore.trash(java.io.File(path), root)
+    if (!trashed) {
+        if (java.io.File(path).isDirectory) PathAccess.deleteTree(path) else PathAccess.delete(path)
     }
 }
