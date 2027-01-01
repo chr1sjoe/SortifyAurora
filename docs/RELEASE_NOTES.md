@@ -1,14 +1,20 @@
-# Sortify Aurora 1.1.0
+# Sortify Aurora 1.2.5
+
+Mencakup perubahan 1.2.0 dan 1.2.5.
 
 ## Yang baru
-- Rak drag and drop melayang (butuh izin tampil di atas aplikasi lain).
-- Favorit, Terbaru, dan Sampah.
-- Simpan sebagai di editor teks, serta peringatan jika file berubah dari luar.
-- Judul, artis, album, dan sampul di pratinjau audio.
-- Salin dan ganti nama yang lebih aman.
+- Salin, pindah, dan hapus folder, termasuk folder terbatas lewat root atau Shizuku.
+- Progres, Batal, dan daftar item yang gagal.
+- Nama bentrok: Ganti, Simpan keduanya, atau Lewati.
+- Edit file di aplikasi lain dan terima file yang dibagikan.
+- Log aktivitas menggantikan daftar Terbaru. Riwayat Terbaru tidak lagi ditampilkan.
 
-## Belum didukung
-Menyeret folder beserta strukturnya. Lihat [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+## Diperbaiki
+- Root dan Shizuku tidak lagi menimpa tujuan.
+- Audio focus pada pratinjau media dan teks bahasa Inggris.
+
+## Batasan
+Lihat [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Peringatan keamanan
 Versi ini membawa engine 7-Zip 16.02 yang memiliki celah keamanan yang sudah diketahui pada pembacaan arsip RAR, ZIP, dan 7z. **Jangan membuka arsip dari sumber yang tidak Anda percayai.**

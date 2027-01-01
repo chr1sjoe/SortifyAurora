@@ -1,4 +1,4 @@
-# Masalah yang diketahui (1.1.0)
+# Masalah yang diketahui (1.2.5)
 
 ## Folder belum bisa diseret beserta strukturnya
 
@@ -18,4 +18,8 @@
 - Rak tidak menerima file yang di-drop dari aplikasi lain.
 - Dukungan drop bergantung pada aplikasi atau situs tujuan.
 - File di `Android/data` dan `Android/obb` tidak bisa masuk Sampah.
-- Favorit dan Terbaru tidak mengikuti file yang dipindahkan.
+- Favorit hanya mengikuti perpindahan yang dilakukan di dalam Sortify.
+- Lewat root atau Shizuku, persen hanya per item dan Batal berlaku setelah item selesai.
+- Operasi berhenti jika aplikasi digeser dari Recent apps atau dihentikan paksa.
+- Editor luar yang menyimpan sebagai file baru tidak terdeteksi.
+- Penemuan paket aplikasi belum ada.

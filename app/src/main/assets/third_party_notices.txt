@@ -919,3 +919,5 @@ That's all there is to it!
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+Material Icons (Google), Apache License 2.0: ikon ic_shelf_* diadaptasi.

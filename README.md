@@ -29,7 +29,9 @@ Pengelola dan penata file untuk **Android 11 ke atas**. Seluruh pemrosesan file 
 - **Konversi** — mengonversi gambar, audio, video, dan PDF.
 - **Analisis dan automasi** — menganalisis file duplikat dan rusak, serta menjalankan automasi folder terjadwal.
 - **Akses lanjutan** — dukungan opsional untuk Shizuku atau root.
-- **Rak, Favorit, Terbaru, Sampah** — drag and drop melayang dan pemulihan file. Lihat [batasan](docs/KNOWN_ISSUES.md).
+- **Rak, Favorit, Sampah** — drag and drop melayang dan pemulihan file. Lihat [batasan](docs/KNOWN_ISSUES.md).
+- **Integrasi aplikasi lain** — edit file di aplikasi lain lalu simpan kembali, dan terima file yang dibagikan.
+- **Log aktivitas** — tampilan seperti console, juga disimpan sebagai `sortify<waktu>.log`.
 
 ## Screenshot
 <table>
