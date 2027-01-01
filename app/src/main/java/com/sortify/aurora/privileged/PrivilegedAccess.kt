@@ -23,6 +23,8 @@ interface PrivilegedAccess {
     fun createFileWithShizuku(path: String): Boolean = false
     fun renameWithShizuku(path: String, newName: String): Boolean = false
     fun deleteEmptyDirWithShizuku(path: String): Boolean = false
+    fun deleteTreeWithShizuku(path: String): Boolean = false
+    fun deleteTreeWithRoot(path: String): Boolean = false
 
     fun listWithShizuku(path: String): List<String>?
 

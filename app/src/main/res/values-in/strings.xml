@@ -696,4 +696,6 @@
     <string name="float_previous">Sebelumnya</string>
     <string name="float_next">Berikutnya</string>
     <string name="path_action_move">Pindahkan</string>
+    <string name="path_confirm_delete_folders">Folder dihapus beserta seluruh isinya dan tidak bisa dipulihkan.</string>
+    <string name="path_delete_partial">Sebagian item gagal dihapus. Yang sudah terhapus tidak bisa dikembalikan.</string>
 </resources>

@@ -696,4 +696,6 @@
     <string name="float_previous">Previous</string>
     <string name="float_next">Next</string>
     <string name="path_action_move">Move</string>
+    <string name="path_confirm_delete_folders">Folders are deleted with everything inside and cannot be restored.</string>
+    <string name="path_delete_partial">Some items could not be deleted. Deleted content cannot be restored.</string>
 </resources>

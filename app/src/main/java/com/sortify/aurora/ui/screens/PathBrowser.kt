@@ -801,9 +801,11 @@ fun ColumnScope.PathBrowser(
             onDismissRequest = { deleting = null },
             title = { DialogBlurBehind(); Text(stringResource(R.string.path_confirm_delete_title)) },
             text = {
+                val body = if (deletingNow.size == 1) stringResource(R.string.path_confirm_delete_body, deletingNow.first().name)
+                else stringResource(R.string.path_confirm_delete_many, deletingNow.size)
                 Text(
-                    if (deletingNow.size == 1) stringResource(R.string.path_confirm_delete_body, deletingNow.first().name)
-                    else stringResource(R.string.path_confirm_delete_many, deletingNow.size)
+                    if (deletingNow.any { it.isDirectory }) body + "\n\n" + stringResource(R.string.path_confirm_delete_folders)
+                    else body
                 )
             },
             confirmButton = {
@@ -812,9 +814,9 @@ fun ColumnScope.PathBrowser(
                     launchDelete(
                         deletingNow,
                         if (StoragePaths.isRestricted(current) && deletingNow.none { it.isDirectory }) R.string.access_denied
-                        else R.string.path_folder_not_empty
+                        else R.string.path_delete_partial
                     ) { item ->
-                        if (item.isDirectory) PathAccess.deleteEmptyDir(item.path) else PathAccess.delete(item.path)
+                        if (item.isDirectory) PathAccess.deleteTree(item.path) else PathAccess.delete(item.path)
                     }
                 }) { Text(stringResource(R.string.trash_purge)) }
             },

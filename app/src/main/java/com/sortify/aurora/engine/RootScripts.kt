@@ -3,6 +3,11 @@ package com.sortify.aurora.engine
 object RootScripts {
     fun quote(path: String): String = "'" + path.replace("'", "'\\''") + "'"
 
+    fun deleteTree(path: String): String {
+        val p = quote(path)
+        return "[ -d $p ] && [ ! -L $p ] && rm -rf $p && [ ! -e $p ]"
+    }
+
     fun copy(src: String, dst: String): String =
         "if [ -d ${quote(src)} ]; then ${copyFolder(src, dst)}; else ${copyOne(src, dst)}; fi"
 

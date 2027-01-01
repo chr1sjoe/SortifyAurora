@@ -1,6 +1,7 @@
 package com.sortify.aurora.fs
 
 import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.FolderDelete
 import com.sortify.aurora.engine.FolderTransfer
 import com.sortify.aurora.engine.TransferResult
 import java.io.InputStream
@@ -150,6 +151,14 @@ object PathAccess {
         if (needsPrivileged(source) || needsPrivileged(target)) return copy(source, target)
         if (!hasDirectAccess()) return false
         return FolderTransfer.copy(File(source), File(target)) == TransferResult.DONE
+    }
+
+    fun deleteTree(path: String): Boolean {
+        val p = resolve(path) ?: return false
+        if (FolderDelete.isProtected(p)) return false
+        if (needsPrivileged(p)) return if (useRoot()) privileged.deleteTreeWithRoot(p) else privileged.deleteTreeWithShizuku(p)
+        if (!hasDirectAccess()) return false
+        return FolderDelete.delete(File(p))
     }
 
     fun deleteEmptyDir(path: String): Boolean {

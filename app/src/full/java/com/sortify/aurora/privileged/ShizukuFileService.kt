@@ -85,6 +85,12 @@ class ShizukuFileService : IShizukuFileService.Stub() {
         return !to.exists() && from.renameTo(to)
     }
 
+    override fun deleteTree(path: String): Boolean {
+        val dir = allowed(path) ?: return false
+        if (java.nio.file.Files.isSymbolicLink(File(path).toPath())) return false
+        return com.sortify.aurora.engine.FolderDelete.delete(dir)
+    }
+
     override fun deleteEmptyDirectory(path: String): Boolean {
         val dir = allowed(path)?.takeIf { insideAppFolder(it) } ?: return false
         return dir.isDirectory && dir.list()?.isEmpty() == true && dir.delete()

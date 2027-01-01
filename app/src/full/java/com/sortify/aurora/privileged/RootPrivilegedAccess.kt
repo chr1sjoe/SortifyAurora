@@ -78,6 +78,12 @@ object RootPrivilegedAccess : PrivilegedAccess {
     override fun replaceWithShizuku(path: String, source: ParcelFileDescriptor) = ShizukuBridge.replace(path, source)
     override fun createFileWithShizuku(path: String) = ShizukuBridge.createFile(path)
     override fun renameWithShizuku(path: String, newName: String) = ShizukuBridge.rename(path, newName)
+    override fun deleteTreeWithShizuku(path: String) = ShizukuBridge.deleteTree(path)
+
+    override fun deleteTreeWithRoot(path: String): Boolean =
+        safe(path) && !com.sortify.aurora.engine.FolderDelete.isProtected(path) &&
+            runSu(RootScripts.deleteTree(path), TRANSFER_TIMEOUT_MS) != null
+
     override fun deleteEmptyDirWithShizuku(path: String) = ShizukuBridge.deleteEmptyDir(path)
 
     override fun listWithShizuku(path: String): List<String>? = ShizukuBridge.list(path)

@@ -140,6 +140,8 @@ object ShizukuBridge {
 
     fun rename(path: String, newName: String): Boolean = call { it.renameEntry(path, newName) }
 
+    fun deleteTree(path: String): Boolean = call { it.deleteTree(path) }
+
     fun deleteEmptyDir(path: String): Boolean = call { it.deleteEmptyDirectory(path) }
 
     private fun call(block: (IShizukuFileService) -> Boolean): Boolean {
