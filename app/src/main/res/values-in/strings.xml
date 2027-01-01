@@ -705,4 +705,10 @@
     <string name="op_reason_cancelled">dibatalkan</string>
     <string name="op_reason_source_kept">tersalin, sumber gagal dihapus</string>
     <string name="op_reason_failed">gagal</string>
+    <string name="op_reason_not_writable">tujuan tidak bisa ditulis</string>
+    <string name="op_reason_no_space">ruang penyimpanan tidak cukup</string>
+    <string name="op_collision_title">Nama sudah ada</string>
+    <string name="op_collision_body">Sebagian item sudah ada di tujuan. File yang ada tidak akan ditimpa.</string>
+    <string name="op_keep_both">Simpan keduanya</string>
+    <string name="op_skip">Lewati</string>
 </resources>

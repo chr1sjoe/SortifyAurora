@@ -705,4 +705,10 @@
     <string name="op_reason_cancelled">cancelled</string>
     <string name="op_reason_source_kept">copied, source could not be removed</string>
     <string name="op_reason_failed">failed</string>
+    <string name="op_reason_not_writable">destination is not writable</string>
+    <string name="op_reason_no_space">not enough storage space</string>
+    <string name="op_collision_title">Name already exists</string>
+    <string name="op_collision_body">Some items already exist in the destination. Existing files are never overwritten.</string>
+    <string name="op_keep_both">Keep both</string>
+    <string name="op_skip">Skip</string>
 </resources>

@@ -5,7 +5,7 @@ import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 
-enum class TransferResult { DONE, SOURCE_MISSING, TARGET_EXISTS, CANCELLED, FAILED, SOURCE_KEPT }
+enum class TransferResult { DONE, SOURCE_MISSING, TARGET_EXISTS, CANCELLED, FAILED, SOURCE_KEPT, NOT_WRITABLE, NO_SPACE }
 
 object FileTransfer {
     fun copy(

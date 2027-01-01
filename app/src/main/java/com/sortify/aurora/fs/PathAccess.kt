@@ -177,6 +177,12 @@ object PathAccess {
         if (!hasDirectAccess()) return TransferResult.FAILED
         val from = File(s)
         val to = File(d)
+        val parent = to.parentFile ?: return TransferResult.FAILED
+        if (!parent.canWrite()) return TransferResult.NOT_WRITABLE
+        if (!(move && from.parentFile == parent)) {
+            val needed = runCatching { from.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L)
+            if (parent.usableSpace < needed) return TransferResult.NO_SPACE
+        }
         return when {
             from.isDirectory && move -> FolderTransfer.move(from, to, isCancelled, onProgress)
             from.isDirectory -> FolderTransfer.copy(from, to, isCancelled, onProgress)

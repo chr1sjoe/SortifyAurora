@@ -296,7 +296,8 @@ class FloatingDragService : Service() {
             mark()
             addView(picture, LinearLayout.LayoutParams(dp(56), dp(64)))
             addView(text(file.name, colors.text, 12f))
-            val detail = if (file.isDirectory) getString(R.string.float_folder)
+            val detail = if (!file.exists()) getString(R.string.marks_missing)
+            else if (file.isDirectory) getString(R.string.float_folder)
             else Formatter.formatShortFileSize(context, file.length())
             addView(text(detail, colors.muted, 11f))
             setOnClickListener {

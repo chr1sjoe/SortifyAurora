@@ -251,7 +251,9 @@ fun ColumnScope.PathBrowser(
     operation?.let { TransferProgressDialog(it) { cancel.set(true) } }
     report?.let { ReportDialog(it.first, it.second) { report = null } }
 
-    fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean) {
+    var collision by remember(rootPath) { mutableStateOf<Triple<List<FsEntry>, String, Boolean>?>(null) }
+
+    fun launchTransfer(items: List<FsEntry>, dest: String, move: Boolean, keepBoth: Boolean = false) {
         cancel.set(false)
         operation = 0
         scope.launch {
@@ -259,15 +261,17 @@ fun ColumnScope.PathBrowser(
                 var succeeded = 0
                 val problems = mutableListOf<String>()
                 items.forEachIndexed { index, item ->
-                    val target = "$dest/${item.name}"
+                    val names = PathAccess.list(dest)
+                    val taken = names.orEmpty().map { it.name }.toSet()
+                    val name = if (keepBoth) com.sortify.aurora.engine.UniqueName.of(item.name, item.isDirectory, taken) else item.name
+                    val target = "$dest/$name"
                     val size = runCatching {
                         java.io.File(item.path).walkTopDown().filter { it.isFile }.sumOf { it.length() }
                     }.getOrDefault(0L)
-                    val names = PathAccess.list(dest)
                     val result = when {
                         cancel.get() -> TransferResult.CANCELLED
                         names == null -> TransferResult.FAILED
-                        names.any { it.name == item.name } -> TransferResult.TARGET_EXISTS
+                        name in taken -> TransferResult.TARGET_EXISTS
                         else -> PathAccess.transfer(item.path, target, move, { cancel.get() }) { bytes ->
                             val part = if (size > 0) bytes.toFloat() / size else 0f
                             operation = ((index + part.coerceAtMost(1f)) * 100 / items.size).toInt()
@@ -282,6 +286,8 @@ fun ColumnScope.PathBrowser(
                             TransferResult.SOURCE_MISSING -> R.string.op_reason_missing
                             TransferResult.CANCELLED -> R.string.op_reason_cancelled
                             TransferResult.SOURCE_KEPT -> R.string.op_reason_source_kept
+                            TransferResult.NOT_WRITABLE -> R.string.op_reason_not_writable
+                            TransferResult.NO_SPACE -> R.string.op_reason_no_space
                             else -> R.string.op_reason_failed
                         }
                         problems.add("${item.name}: ${AppStrings.get(reason)}")
@@ -295,6 +301,20 @@ fun ColumnScope.PathBrowser(
             selectMode = false
             reload++
         }
+    }
+
+    collision?.let { (items, dest, move) ->
+        CollisionDialog(
+            onSkip = {
+                collision = null
+                launchTransfer(items, dest, move)
+            },
+            onKeepBoth = {
+                collision = null
+                launchTransfer(items, dest, move, keepBoth = true)
+            },
+            onDismiss = { collision = null }
+        )
     }
 
     fun launchDelete(items: List<FsEntry>, singleFailMessage: Int, action: (FsEntry) -> Boolean) {
@@ -796,7 +816,12 @@ fun ColumnScope.PathBrowser(
         PathPickerDialog(
             onPick = { dest ->
                 copying = null
-                launchTransfer(copyingNow, dest, moving)
+                val move = moving
+                scope.launch {
+                    val names = withContext(Dispatchers.IO) { PathAccess.list(dest)?.map { it.name }?.toSet().orEmpty() }
+                    if (copyingNow.any { it.name in names }) collision = Triple(copyingNow, dest, move)
+                    else launchTransfer(copyingNow, dest, move)
+                }
             },
             onDismiss = { copying = null }
         )

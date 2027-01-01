@@ -62,7 +62,8 @@ fun MarksDialog(key: String, onOpen: (String) -> Unit, onDismiss: () -> Unit) {
                             ) {
                                 Text(path.substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
-                                    path.substringBeforeLast('/'),
+                                    if (com.sortify.aurora.fs.StoragePaths.isRestricted(path) || java.io.File(path).exists()) path.substringBeforeLast('/')
+                                    else stringResource(R.string.marks_missing),
                                     style = MaterialTheme.typography.bodySmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis

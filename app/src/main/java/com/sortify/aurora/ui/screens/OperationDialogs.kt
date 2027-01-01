@@ -1,6 +1,7 @@
 package com.sortify.aurora.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -54,5 +55,22 @@ fun ReportDialog(title: String, lines: List<String>, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.float_close)) } }
+    )
+}
+
+@Composable
+fun CollisionDialog(onSkip: () -> Unit, onKeepBoth: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        containerColor = glassDialogColor(),
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.op_collision_title)) },
+        text = { Text(stringResource(R.string.op_collision_body)) },
+        confirmButton = { TextButton(onClick = onKeepBoth) { Text(stringResource(R.string.op_keep_both)) } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.op_skip)) }
+            }
+        }
     )
 }
