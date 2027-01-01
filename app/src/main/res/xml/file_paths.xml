@@ -2,4 +2,5 @@
 <paths>
     <root-path name="storage" path="storage" />
     <cache-path name="staged" path="staged/" />
+    <cache-path name="edit" path="edit/" />
 </paths>

@@ -161,6 +161,7 @@ private fun AppRoot(vm: AppViewModel) {
     val mode by vm.themeMode.collectAsStateWithLifecycle()
     SortifyTheme(mode) {
         AppContent(vm)
+        com.sortify.aurora.external.EditReturnDialog()
     }
 }
 

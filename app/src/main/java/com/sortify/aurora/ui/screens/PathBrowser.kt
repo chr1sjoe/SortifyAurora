@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sortify.aurora.R
+import com.sortify.aurora.external.ExternalEdit
 import com.sortify.aurora.engine.TransferResult
 import com.sortify.aurora.convert.ArchiveType
 import com.sortify.aurora.convert.PathArchiver
@@ -500,6 +501,19 @@ fun ColumnScope.PathBrowser(
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    if (selectedItems.size == 1 && !selectedItems.first().isDirectory) {
+                        TextButton(onClick = {
+                            val path = selectedItems.first().path
+                            scope.launch {
+                                val session = withContext(Dispatchers.IO) { ExternalEdit.prepare(floatContext, path) }
+                                if (session == null || !ExternalEdit.open(floatContext, session)) {
+                                    message = AppStrings.get(R.string.edit_no_app)
+                                }
+                            }
+                        }) {
+                            Text(stringResource(R.string.edit_with))
+                        }
+                    }
                     TextButton(onClick = { moving = true; copying = selectedItems }) {
                         Text(stringResource(R.string.path_action_move))
                     }

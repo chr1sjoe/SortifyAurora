@@ -716,4 +716,11 @@
     <string name="op_replace">Replace</string>
     <string name="op_replace_note">Replace moves the old item to Trash; in restricted folders it is deleted permanently. Folders are not merged.</string>
     <string name="op_apply_all">Apply to all</string>
+    <string name="edit_with">Edit with…</string>
+    <string name="edit_no_app">No app can edit this file</string>
+    <string name="edit_save_title">Save changes?</string>
+    <string name="edit_save_body">Write the edited content back to the original file.</string>
+    <string name="edit_save_conflict">The original also changed or is missing. Replacing it discards that change.</string>
+    <string name="edit_save_failed">Could not save to the original file</string>
+    <string name="edit_discard">Discard</string>
 </resources>
