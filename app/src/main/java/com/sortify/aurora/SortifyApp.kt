@@ -34,12 +34,25 @@ class SortifyApp : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+        com.sortify.aurora.engine.AppLog.start(android.os.Environment.getExternalStorageDirectory())
         CrashReporter.install(this)
+    }
+
+    private fun logStartup() {
+        val log = com.sortify.aurora.engine.AppLog
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        log.info("start Sortify $version, Android ${android.os.Build.VERSION.SDK_INT}, ${android.os.Build.MODEL}")
+        runCatching {
+            getSystemService(android.app.ActivityManager::class.java)
+                .getHistoricalProcessExitReasons(packageName, 0, 3)
+                .forEach { log.info("previous exit: reason=${it.reason} at ${java.util.Date(it.timestamp)} ${it.description.orEmpty()}") }
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
         AppStrings.init(this)
+        logStartup()
         Notifications.createChannels(this)
         StatsRefreshScheduler.schedule(this)
         appScope.launch {

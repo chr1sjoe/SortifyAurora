@@ -112,6 +112,9 @@ object RootPrivilegedAccess : PrivilegedAccess {
             process.destroy()
             return@runCatching null
         }
-        if (process.exitValue() == 0) output else null
+        if (process.exitValue() == 0) output else {
+            com.sortify.aurora.engine.AppLog.error("su exit ${process.exitValue()}: ${output.take(300)}")
+            null
+        }
     }.getOrNull()
 }

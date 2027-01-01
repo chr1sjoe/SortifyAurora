@@ -1,6 +1,8 @@
 package com.sortify.aurora.fs
 
+import com.sortify.aurora.engine.AppLog
 import com.sortify.aurora.engine.FileTransfer
+import com.sortify.aurora.engine.SafeFiles
 import com.sortify.aurora.engine.FolderDelete
 import com.sortify.aurora.engine.FolderTransfer
 import com.sortify.aurora.engine.TransferResult
@@ -90,14 +92,14 @@ object PathAccess {
         File(dir, File(path).name).also { out -> input.use { i -> out.outputStream().use { i.copyTo(it) } } }
     }.getOrNull()
 
-    fun createFile(path: String): Boolean {
+    private fun createFileImpl(path: String): Boolean {
         val p = resolve(path) ?: return false
         if (needsPrivileged(p)) return privileged.createFileWithShizuku(p)
         if (!hasDirectAccess()) return false
         return runCatching { File(p).createNewFile() }.getOrDefault(false)
     }
 
-    fun write(path: String, bytes: ByteArray, cacheDir: File): Boolean = runCatching {
+    private fun writeImpl(path: String, bytes: ByteArray, cacheDir: File): Boolean = runCatching {
         val p = resolve(path) ?: return@runCatching false
         val privilegedPath = needsPrivileged(p)
         if (!privilegedPath && !hasDirectAccess()) return@runCatching false
@@ -116,7 +118,7 @@ object PathAccess {
         }
     }.getOrDefault(false)
 
-    fun mkdirs(path: String): Boolean {
+    private fun mkdirsImpl(path: String): Boolean {
         val p = resolve(path) ?: return false
         if (needsPrivileged(p)) return (if (useRoot()) privileged.makeDirWithRoot(p) else privileged.makeDirWithShizuku(p))
         if (!hasDirectAccess()) return false
@@ -124,7 +126,7 @@ object PathAccess {
         return dir.isDirectory || dir.mkdirs()
     }
 
-    fun delete(path: String): Boolean {
+    private fun deleteImpl(path: String): Boolean {
         val p = resolve(path) ?: return false
         if (needsPrivileged(p)) return (if (useRoot()) privileged.deleteWithRoot(p) else privileged.deleteWithShizuku(p))
         if (!hasDirectAccess()) return false
@@ -144,7 +146,7 @@ object PathAccess {
         return from.renameTo(target)
     }
 
-    fun copyDir(path: String, targetDir: String): Boolean {
+    private fun copyDirImpl(path: String, targetDir: String): Boolean {
         val source = resolve(path) ?: return false
         val destParent = resolve(targetDir) ?: return false
         val target = "$destParent/${source.substringAfterLast('/')}"
@@ -153,7 +155,7 @@ object PathAccess {
         return FolderTransfer.copy(File(source), File(target)) == TransferResult.DONE
     }
 
-    fun deleteTree(path: String): List<String> {
+    private fun deleteTreeImpl(path: String): List<String> {
         val p = resolve(path) ?: return listOf(path)
         if (FolderDelete.isProtected(p)) return listOf(p)
         if (needsPrivileged(p)) return if (useRoot()) privileged.deleteTreeWithRoot(p) else privileged.deleteTreeWithShizuku(p)
@@ -161,7 +163,7 @@ object PathAccess {
         return FolderDelete.deleteReporting(File(p))
     }
 
-    fun transfer(
+    private fun transferImpl(
         src: String,
         dst: String,
         move: Boolean,
@@ -191,7 +193,7 @@ object PathAccess {
         }
     }
 
-    fun deleteEmptyDir(path: String): Boolean {
+    private fun deleteEmptyDirImpl(path: String): Boolean {
         val p = resolve(path) ?: return false
         if (StoragePaths.isRestricted(p)) return privileged.deleteEmptyDirWithShizuku(p)
         if (!hasDirectAccess()) return false
@@ -199,7 +201,7 @@ object PathAccess {
         return dir.isDirectory && dir.list()?.isEmpty() == true && dir.delete()
     }
 
-    fun copy(src: String, dst: String): Boolean {
+    private fun copyImpl(src: String, dst: String): Boolean {
         val s = resolve(src) ?: return false
         val d = resolve(dst) ?: return false
         if (needsPrivileged(s) || needsPrivileged(d)) return (if (useRoot()) privileged.copyWithRoot(s, d) else privileged.copyWithShizuku(s, d))
@@ -207,11 +209,81 @@ object PathAccess {
         return FileTransfer.copy(File(s), File(d)) == TransferResult.DONE
     }
 
-    fun move(src: String, dst: String): Boolean {
+    private fun moveImpl(src: String, dst: String): Boolean {
         val s = resolve(src) ?: return false
         val d = resolve(dst) ?: return false
         if (needsPrivileged(s) || needsPrivileged(d)) return (if (useRoot()) privileged.moveWithRoot(s, d) else privileged.moveWithShizuku(s, d))
         if (File(s).isDirectory) return FolderTransfer.move(File(s), File(d)) == TransferResult.DONE
         return FileTransfer.move(File(s), File(d)) == TransferResult.DONE
     }
+
+    fun createFile(path: String): Boolean {
+        val ok = createFileImpl(path)
+        AppLog.result("create $path", ok)
+        return ok
+    }
+
+    fun write(path: String, bytes: ByteArray, cacheDir: File): Boolean {
+        val ok = writeImpl(path, bytes, cacheDir)
+        AppLog.result("write $path", ok)
+        return ok
+    }
+
+    fun mkdirs(path: String): Boolean {
+        val ok = mkdirsImpl(path)
+        AppLog.result("mkdir $path", ok)
+        return ok
+    }
+
+    fun delete(path: String): Boolean {
+        val ok = deleteImpl(path)
+        AppLog.result("delete $path", ok)
+        return ok
+    }
+
+    fun deleteEmptyDir(path: String): Boolean {
+        val ok = deleteEmptyDirImpl(path)
+        AppLog.result("delete folder $path", ok)
+        return ok
+    }
+
+    fun copyDir(path: String, targetDir: String): Boolean {
+        val ok = copyDirImpl(path, targetDir)
+        AppLog.result("copy folder $path -> $targetDir", ok)
+        return ok
+    }
+
+    fun copy(src: String, dst: String): Boolean {
+        val ok = copyImpl(src, dst)
+        AppLog.result("copy $src -> $dst", ok)
+        return ok
+    }
+
+    fun move(src: String, dst: String): Boolean {
+        val ok = moveImpl(src, dst)
+        AppLog.result("move $src -> $dst", ok)
+        return ok
+    }
+
+    fun deleteTree(path: String): List<String> {
+        val failed = deleteTreeImpl(path)
+        AppLog.result("delete tree $path", failed.isEmpty())
+        failed.take(50).forEach { AppLog.error("not deleted: $it") }
+        return failed
+    }
+
+    fun transfer(
+        src: String,
+        dst: String,
+        move: Boolean,
+        isCancelled: () -> Boolean,
+        onProgress: (Long) -> Unit
+    ): TransferResult {
+        val result = transferImpl(src, dst, move, isCancelled, onProgress)
+        val line = "${if (move) "move" else "copy"} $src -> $dst: $result"
+        if (result == TransferResult.DONE) AppLog.info(line) else AppLog.error(line)
+        return result
+    }
+
+
 }

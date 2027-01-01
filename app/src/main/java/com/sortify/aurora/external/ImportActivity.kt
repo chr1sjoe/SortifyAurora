@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.sortify.aurora.R
+import com.sortify.aurora.engine.AppLog
 import com.sortify.aurora.engine.SafeFiles
 import com.sortify.aurora.fs.PathAccess
 import com.sortify.aurora.ui.screens.PathPickerDialog
@@ -69,12 +70,19 @@ class ImportActivity : ComponentActivity() {
     }
 
     private fun save(uri: Uri, dir: File): Boolean = runCatching {
-        if (PathAccess.isPrivilegedFolder(dir.path)) return@runCatching false
-        val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        } ?: uri.lastPathSegment
-        SafeFiles.store(contentResolver.openInputStream(uri)!!, dir, SafeFiles.sanitize(name)) != null
-    }.getOrDefault(false)
+        val name = SafeFiles.sanitize(
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            } ?: uri.lastPathSegment
+        )
+        val input = contentResolver.openInputStream(uri)!!
+        val ok = !PathAccess.isPrivilegedFolder(dir.path) && SafeFiles.store(input, dir, name) != null
+        AppLog.result("import $name -> ${dir.path}", ok)
+        ok
+    }.getOrElse {
+        AppLog.error("import failed", it)
+        false
+    }
 
     private fun done(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()

@@ -727,4 +727,5 @@
     <string name="import_nothing">Tidak ada berkas diterima</string>
     <string name="import_need_access">Izinkan Akses semua file di Sortify dulu</string>
     <string name="import_result">%1$d dari %2$d berkas disimpan</string>
+    <string name="log_title">Log</string>
 </resources>

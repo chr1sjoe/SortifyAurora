@@ -32,7 +32,6 @@ import com.sortify.aurora.ui.components.glassDialogColor
 fun MarksDialog(key: String, onOpen: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var paths by remember(key) { mutableStateOf(FileMarks.list(context, key)) }
-    val favorites = key == FileMarks.FAVORITES
 
     fun update(next: List<String>) {
         FileMarks.save(context, key, next)
@@ -44,7 +43,7 @@ fun MarksDialog(key: String, onOpen: (String) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = {
             DialogBlurBehind()
-            Text(stringResource(if (favorites) R.string.marks_favorites else R.string.marks_recent))
+            Text(stringResource(R.string.marks_favorites))
         },
         text = {
             if (paths.isEmpty()) {
@@ -78,10 +77,5 @@ fun MarksDialog(key: String, onOpen: (String) -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.float_close)) } },
-        dismissButton = {
-            if (!favorites && paths.isNotEmpty()) {
-                TextButton(onClick = { update(emptyList()) }) { Text(stringResource(R.string.marks_clear)) }
-            }
-        }
     )
 }

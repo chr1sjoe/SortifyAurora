@@ -139,6 +139,8 @@ fun ColumnScope.PathBrowser(
     val context = LocalContext.current
     var marksKey by remember(rootPath) { mutableStateOf<String?>(null) }
     var showTrash by remember(rootPath) { mutableStateOf(false) }
+    var showLog by remember(rootPath) { mutableStateOf(false) }
+    if (showLog) LogDialog { showLog = false }
 
     if (showTrash) {
         TrashDialog {
@@ -146,6 +148,8 @@ fun ColumnScope.PathBrowser(
             reload++
         }
     }
+
+    LaunchedEffect(current) { com.sortify.aurora.engine.AppLog.info("folder $current") }
 
     LaunchedEffect(current, reload) {
         if (loadedPath != current) {
@@ -217,7 +221,7 @@ fun ColumnScope.PathBrowser(
                         current = entry.path
                     } else {
                         current = parent
-                        com.sortify.aurora.engine.FileMarks.opened(context, path)
+                        com.sortify.aurora.engine.AppLog.info("open ${path}")
                         openStaged(entry) { file -> previewing = entry.copy(path = file.path) }
                     }
                 }
@@ -424,8 +428,8 @@ fun ColumnScope.PathBrowser(
                             onClick = { topMenu = false; marksKey = com.sortify.aurora.engine.FileMarks.FAVORITES }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.marks_recent)) },
-                            onClick = { topMenu = false; marksKey = com.sortify.aurora.engine.FileMarks.RECENT }
+                            text = { Text(stringResource(R.string.log_title)) },
+                            onClick = { topMenu = false; showLog = true }
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.trash_title)) },
@@ -605,7 +609,7 @@ fun ColumnScope.PathBrowser(
                                     } else if (entry.isDirectory) {
                                         current = entry.path
                                     } else {
-                                        com.sortify.aurora.engine.FileMarks.opened(context, entry.path)
+                                        com.sortify.aurora.engine.AppLog.info("open ${entry.path}")
                                         openStaged(entry) { file -> previewing = entry.copy(path = file.path) }
                                     }
                                 },

@@ -369,6 +369,7 @@ class FloatingDragService : Service() {
             null,
             View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_GLOBAL_URI_READ
         )
+        com.sortify.aurora.engine.AppLog.result("drag ${paths.joinToString()}", started)
         if (started) {
             expanded = false
             root?.let { panel -> for (child in 0 until panel.childCount) panel.getChildAt(child).visibility = View.GONE }

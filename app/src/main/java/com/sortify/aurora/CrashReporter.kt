@@ -10,7 +10,9 @@ object CrashReporter {
     fun install(context: Context) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching {
+            com.sortify.aurora.engine.AppLog.error("CRASH in ${thread.name}", error)
+            com.sortify.aurora.engine.AppLog.flush()
+            if (!java.io.File(com.sortify.aurora.engine.AppLog.path).isFile) runCatching {
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, "sortify-aurora-crash-${System.currentTimeMillis()}.txt")
                     put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")

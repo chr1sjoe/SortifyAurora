@@ -24,6 +24,7 @@ object TrashStore {
             File(folder, ORIGIN).writeText(source.path)
             source.renameTo(File(data, source.name))
         }.getOrDefault(false)
+        AppLog.result("to trash ${source.path}", moved)
         if (!moved) {
             data.delete()
             File(folder, ORIGIN).delete()
@@ -51,12 +52,14 @@ object TrashStore {
         while (target.exists()) target = File(parent, "$stem (${index++})$extension")
         if (!entry.item.renameTo(target)) return null
         discard(entry.folder)
+        AppLog.info("restored ${target.path}")
         return target
     }
 
     fun delete(entry: TrashEntry, onProgress: (Int) -> Unit = {}): Boolean {
         if (entry.folder.parentFile?.name != DIR) return false
         val nodes = File(entry.folder, DATA).walkBottomUp().toList() + File(entry.folder, ORIGIN) + entry.folder
+        AppLog.info("delete permanently ${entry.origin}")
         var ok = true
         nodes.forEachIndexed { index, node ->
             if (!node.delete() && node.exists()) ok = false

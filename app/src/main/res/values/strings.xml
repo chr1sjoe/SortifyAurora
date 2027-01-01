@@ -727,4 +727,5 @@
     <string name="import_nothing">No file received</string>
     <string name="import_need_access">Allow All files access in Sortify first</string>
     <string name="import_result">%1$d of %2$d files saved</string>
+    <string name="log_title">Log</string>
 </resources>
